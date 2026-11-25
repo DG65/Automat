@@ -1062,6 +1062,14 @@ check('Nachkontrolle nach 3 min: Links steht nicht am Ziel → erneut gesendet',
 at('17:56:00');
 $r = step($rl2, $st, ['k' => 'tick'], ['val' => [700 => 0, 701 => 100, 710 => false], 'sun' => $sunR, 'dark' => true, 'names' => [700 => 'Links', 701 => 'Rechts']]);
 check('… reagiert wieder nicht: Störung gemeldet, kein dritter Versuch', $r['cmd'] === [] && strpos((string)($r['fault'] ?? ''), 'nicht reagiert') !== false);
+check('Zustand zeigt die fehlende Rückmeldung statt nur „Offen“/„Zu“ (live 25.11.2026, Z-Wave fuhr ohne Meldung)', strpos($r['status'], '⚠️ Keine Rückmeldung von Links seit 17:50') === 0, $r['status']);
+check('Letzter Befehl je Behang gemerkt (shutters 1.1 lastCommand)', ($st['last']['700'] ?? null) === [100.0, ts('2026-10-13 17:53')] && ($st['last']['701'] ?? null) === [100.0, ts('2026-10-13 17:50')], json_encode($st['last'] ?? null));
+at('17:58:00');
+$r = step($rl2, $st, ['k' => 'tick'], ['val' => [700 => 0, 701 => 100, 710 => false], 'sun' => $sunR, 'dark' => true, 'names' => [700 => 'Links', 701 => 'Rechts']]);
+check('Solange die Stellung nicht stimmt, bleibt der Hinweis', strpos($r['status'], 'Keine Rückmeldung von Links') !== false);
+at('18:05:00');
+$r = step($rl2, $st, ['k' => 'tick'], ['val' => [700 => 100, 701 => 100, 710 => false], 'sun' => $sunR, 'dark' => true, 'names' => [700 => 'Links', 701 => 'Rechts']]);
+check('Meldet das Gerät die Stellung doch noch: Hinweis weg', strpos($r['status'], 'Keine Rückmeldung') === false && $st['nores'] === null, $r['status']);
 $st = ['up' => '2026-10-13', 'down' => '', 'wait' => false];
 at('17:50:00');
 step($rlL, $st, ['k' => 'tick'], ['val' => [700 => 0, 710 => true], 'sun' => $sunR, 'dark' => true]);
@@ -3213,10 +3221,12 @@ check('AUTOMAT_GetShutters: je Behang positionID, uid, name, enabled, open, clos
     && $gs[0]['name'] === 'Jalousien Wohnen' && strpos($gs[0]['open'], 'Sonnenaufgang') === 0 && strpos($gs[0]['close'], 'spätestens 22:30') !== false, json_encode($gs, JSON_UNESCAPED_UNICODE));
 $m->RequestAction('l_arolm1', true);
 check('Gesperrt: enabled = false', $m->GetShutters()[0]['enabled'] === false);
+check('lastCommand: Wert und Zeit des letzten Befehls (shutters 1.1)', ($gs[0]['lastCommand']['value'] ?? null) === 100.0 && is_int($gs[0]['lastCommand']['ts'] ?? null), json_encode($gs[0]['lastCommand'] ?? null));
 $m->RequestAction('l_arolm1', false);
 unset($GLOBALS['VSCH'][1250]);
 $m->RequestAction('tile', json_encode(['a' => 'run', 'uid' => 'arolm1', 'v' => 'up']));
 check('Kachel ⬆: öffnet (~Shutter: 0 = offen)', GetValue(1231) === 0, json_encode(GetValue(1231)));
+check('lastCommand folgt dem neuesten Befehl (Kachel ⬆ → 0)', ($m->GetShutters()[0]['lastCommand']['value'] ?? null) === 0.0);
 $tileItems = (new ReflectionMethod('Automat', 'tilePayload'))->invoke($m)['items'] ?? [];
 check('Kachel bietet ⬆/⬇ beim Rollladen an', ($tileItems[0]['run'] ?? '') === 'updown', json_encode($tileItems[0]['run'] ?? null));
 // Melder zurücksetzen (Ersatz der Zwangsschaltung, Dietmar 26.10.2026)

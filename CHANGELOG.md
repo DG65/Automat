@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.1 (Build 70) — 02.12.2026
+
+- Rollladen „keine Rückmeldung“ (live 25.11.2026: Z-Wave-Jalousien fuhren um 08:12/08:14, meldeten aber keine Stellung, RequestAction mit Fehler; Nachkontrolle meldete „hat auch auf den zweiten Befehl nicht reagiert“, der Zustand zeigte trotzdem „⬆️ Offen“): `st['nores']` nach der zweiten erfolglosen Nachkontrolle, Zustand „⚠️ Keine Rückmeldung von … seit HH:MM (Stellung unbestätigt) · …“, bis die Stellung stimmt oder ein neuer Befehl kommt.
+- Vertrag shutters 1.1 (additiv, mit der Verschattung abgestimmt): `AUTOMAT_GetShutters` je Behang `lastCommand` = {value, ts} oder null (`st['last']`, auch bei Wiederholung der Nachkontrolle).
+- Prüfstand 797.
+
 ## 0.3.0 (Build 69) — 25.11.2026
 
 - Rollladen + NRG-Stack Verschattung (Abstimmung mit der Verschattungs-Sitzung 25.11.2026, Dietmar „Ja“): `shadingMap()` liest `VSCH_GetState` (Vertrag shading ≥ 1.1, `devices[].positionID`/`shading`, GUID {DAD1C0DF-D8EA-4839-8CAC-84C36A944F2D}, function_exists-abgesichert) → `ctx['shading']`. Beim morgendlichen Öffnen bleiben beschattete Behänge unten (`st['held']`, nur für heute), Protokoll „Die Verschattung hält … gegen die Sonne“; sobald `shading` false wird, Öffnen nachgeholt („Verschattung gibt frei“), solange nicht geschlossen ist. Schließen unverändert, beendet das Nachholen. Von Hand ⬆ öffnet alle. Nachkontrolle nur für Behänge mit Befehl.

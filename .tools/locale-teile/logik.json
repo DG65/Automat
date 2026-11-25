@@ -343,5 +343,6 @@
     "sunset %s": "Sonnenuntergang %s",
     "when it gets dark": "wenn es dunkel wird",
     "house mode \"Night\"": "Hausmodus „Nacht“",
-    "%1$s, at the latest %2$s": "%1$s, spätestens %2$s"
+    "%1$s, at the latest %2$s": "%1$s, spätestens %2$s",
+    "⚠️ No response from %1$s since %2$s (position unconfirmed)": "⚠️ Keine Rückmeldung von %1$s seit %2$s (Stellung unbestätigt)"
 }

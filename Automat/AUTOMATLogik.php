@@ -2211,7 +2211,7 @@ class AUTOMATLogik
         $noon = self::timeOn(AUTOMATKatalog::time(12, 0), $today);
         $mode = (int)($ctx['mode'] ?? 0);
         $first = !isset($st['up']);
-        $st += ['up' => '', 'down' => '', 'wait' => false, 'waitDay' => '', 'chk' => null, 'held' => [], 'heldDay' => ''];
+        $st += ['up' => '', 'down' => '', 'wait' => false, 'waitDay' => '', 'chk' => null, 'held' => [], 'heldDay' => '', 'last' => [], 'nores' => null];
         if ($st['heldDay'] !== $today) {
             $st['held'] = []; // gilt nur für den Tag, an dem das Öffnen übersprungen wurde
         }
@@ -2267,12 +2267,14 @@ class AUTOMATLogik
                 $targets[$vid] = $v;
                 $cur = $ctx['val'][$vid] ?? null;
                 $res['cmd'][] = [$vid, $v];
+                $st['last'][(string)$vid] = [$v, $now]; // Vertrag shutters 1.1: lastCommand
                 $sent[] = self::nameOf($vid, $ctx);
                 if ($cur !== null && abs((float)$cur - $v) <= 0.5) {
                     $already[] = self::nameOf($vid, $ctx);
                 }
             }
-            $st['chk'] = count($sent) > 0 ? ['at' => $now + 180, 't' => $targets, 'n' => 0] : null;
+            $st['chk'] = count($sent) > 0 ? ['at' => $now + 180, 't' => $targets, 'n' => 0, 'sent' => $now] : null;
+            $st['nores'] = null; // neuer Befehl — die alte „keine Rückmeldung“ gilt nicht mehr
             $list = implode(', ', $sent);
             $known = implode(', ', $already);
             return ($close ? AUTOMATText::t('Shutters closed: %s', $list) : AUTOMATText::t('Shutters opened: %s', $list))
@@ -2338,6 +2340,7 @@ class AUTOMATLogik
             if ((int)$st['chk']['n'] === 0) {
                 foreach ($off as $vid) {
                     $res['cmd'][] = [$vid, $chkT($vid)];
+                    $st['last'][(string)$vid] = [$chkT($vid), $now];
                 }
                 $res['log'] = AUTOMATText::t('Follow-up check: %s not at target — command sent again.', implode(', ', array_map(function ($v) use ($ctx) {
                     return self::nameOf($v, $ctx);
@@ -2349,6 +2352,11 @@ class AUTOMATLogik
                     return self::nameOf($v, $ctx);
                 }, $off)));
                 $res['fault'] = $res['log'];
+                // Bleibt im Zustand stehen, bis die Stellung stimmt oder ein neuer Befehl kommt (live 25.11.2026:
+                // Z-Wave-Aktoren fuhren, meldeten aber nichts — der Zustand zeigte trotzdem „⬆️ Offen“)
+                $st['nores'] = ['v' => array_values($off), 't' => array_map(function ($v) use ($chkT) {
+                    return $chkT($v);
+                }, array_combine($off, $off)), 'since' => (int)($st['chk']['sent'] ?? $now - 360)];
                 $st['chk'] = null;
             }
         }
@@ -2399,6 +2407,13 @@ class AUTOMATLogik
                 }
             }
         }
+        if (is_array($st['nores'])) {
+            $still = array_values(array_filter((array)$st['nores']['v'], function ($v) use ($ctx, $st) {
+                $cur = $ctx['val'][(int)$v] ?? null;
+                return $cur === null || abs((float)$cur - (float)($st['nores']['t'][$v] ?? $st['nores']['t'][(string)$v] ?? 0)) > 2.0;
+            }));
+            $st['nores'] = count($still) > 0 ? array_merge($st['nores'], ['v' => $still]) : null;
+        }
         $res['st'] = $st;
         if ($hard !== '') {
             $res['status'] = self::hardStatus($hard);
@@ -2423,6 +2438,10 @@ class AUTOMATLogik
         } else {
             $res['status'] = $upRef === 2 ? AUTOMATText::t('⬇️ Closed — opens at "Day", at the earliest %s', date('H:i', $earliest)) : AUTOMATText::t('⬇️ Closed — opens at %s', self::fmtClock($upAt, $now));
             $res['due'] = $upRef === 2 ? $now + 60 : $upAt;
+        }
+        if ($hard === '' && is_array($st['nores'])) {
+            $res['status'] = AUTOMATText::t('⚠️ No response from %1$s since %2$s (position unconfirmed)', self::namesOf($st['nores']['v'], $ctx), date('H:i', (int)$st['nores']['since']))
+                . ' · ' . $res['status'];
         }
         return $res;
     }

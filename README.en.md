@@ -3,7 +3,7 @@
 # Automat
 
 [![Symcon](https://img.shields.io/badge/Symcon-PHPModul-blue.svg)](https://www.symcon.de/service/dokumentation/entwicklerbereich/sdk-tools/sdk-php/)
-[![Module Version](https://img.shields.io/badge/Module%20Version-0.3.0-blue.svg)](https://github.com/DG65/Automat)
+[![Module Version](https://img.shields.io/badge/Module%20Version-0.3.1-blue.svg)](https://github.com/DG65/Automat)
 [![Symcon Version](https://img.shields.io/badge/Symcon%20Version-9.0%2B-blue.svg)](https://www.symcon.de/en/service/documentation/installation/)
 [![License](https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-green.svg)](LICENSE)
 [![Check Style](https://github.com/DG65/Automat/actions/workflows/check-style.yml/badge.svg)](https://github.com/DG65/Automat/actions/workflows/check-style.yml)
@@ -20,7 +20,7 @@ motion light, dusk switching, window open → heating down, "door open too long"
 and reason per automation, a log, a tile — and **Discover** suggests from your existing
 devices what is worth automating.
 
-> **As of 0.3.0 (beta in the Module Store, 791 checks):** motion light, window open, watchdog, presence, central off,
+> **As of 0.3.1 (beta in the Module Store, 797 checks):** motion light, window open, watchdog, presence, central off,
 > shutters and house mode run in my own installation; the other automations are tested on the test bench.
 > Feedback is welcome in the [forum thread](https://community.symcon.de/t/beta-modul-dg65-toolkit-automat-alle-standard-automatismen-in-einer-instanz/144647) (German forum, English posts are fine).
 
@@ -133,11 +133,11 @@ IPS_RequestAction($InstanceID, 'Pause', true);      // pause all
 ```
 
 ```php
-print_r(AUTOMAT_GetShutters($InstanceID));         // shutters of the shutter automations (contract shutters 1.0, read-only)
+print_r(AUTOMAT_GetShutters($InstanceID));         // shutters of the shutter automations (contract shutters 1.1, read-only)
 ```
 
 `AUTOMAT_GetShutters` returns per shutter `positionID`, `uid`, `name`, `enabled` (active, not locked, no dry run) and
-`open`/`close` as readable text. NRG-Stack Verschattung uses it so that two automations do not move the same shutter at night.
+`open`/`close` as readable text, from 0.3.1 also `lastCommand` (`value`, `ts`: last command from Automat, otherwise `null`). NRG-Stack Verschattung uses it so that two automations do not move the same shutter at night.
 
 Lock and permanent light of single automations are variables below the instance (`l_<id>`,
 `d_<id>`) and can be switched with `RequestAction` on the variable.

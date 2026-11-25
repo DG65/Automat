@@ -94,6 +94,9 @@ class Automat extends IPSModule
     // (Toolkit-Präzedenzfall Batteriewächter) — bis dahin steht die Geschichte im CHANGELOG.
     // Neu bis Version: ab der ersten Store-Veröffentlichung (0.1.32, 14.10.2026) gepflegt.
     private const NEWS_VERSIONS = [
+        '0.3.1' => [
+            '⚠️ Shutters: if a shutter does not report its position after the command (and the repeat), the state now says "No response" instead of "Open"/"Closed".',
+        ],
         '0.3.0' => [
             '🪟 Shutters and NRG-Stack Verschattung work together: in the morning Automat leaves shutters that the shading is currently holding against the sun to it and opens them as soon as it releases them.',
             '🔌 New for scripts and modules: AUTOMAT_GetShutters lists the shutters of the shutter automations (read-only).',
@@ -1488,22 +1491,27 @@ class Automat extends IPSModule
     }
 
     /**
-     * AUTOMAT_GetShutters($id): array — Vertrag „shutters“ 1.0 (nur lesend): je Behang, den ein Automatismus
-     * „Rollladen nach Zeit/Sonne“ fährt, positionID, uid, name, enabled (aktiv, nicht gesperrt, kein Probelauf)
-     * sowie open/close als lesbarer Text. Für die Verschattung (Spalte „Nachts“ sperren/warnen).
+     * AUTOMAT_GetShutters($id): array — Vertrag „shutters“ 1.1 (nur lesend): je Behang, den ein Automatismus
+     * „Rollladen nach Zeit/Sonne“ fährt, positionID, uid, name, enabled (aktiv, nicht gesperrt, kein Probelauf),
+     * open/close als lesbarer Text und (ab 1.1) lastCommand {value, ts} oder null. Für die Verschattung.
      */
     public function GetShutters(): array
     {
         $out = [];
+        $states = $this->statesMap();
         foreach ($this->rows() as $row) {
             if (($row['Type'] ?? '') !== 'rollladen') {
                 continue;
             }
             $lid = @IPS_GetObjectIDByIdent('l_' . $row['Uid'], $this->InstanceID);
             $enabled = !empty($row['Enabled']) && empty($row['Dry']) && !($lid && GetValue($lid));
+            $last = (array)($states[$row['Uid']]['last'] ?? []);
             foreach (AUTOMATKatalog::vars($row, 'rl_out') as $vid) {
+                $lc = $last[(string)$vid] ?? null;
                 $out[] = ['positionID' => (int)$vid, 'uid' => (string)$row['Uid'], 'name' => $this->rowName($row), 'enabled' => $enabled,
-                    'open' => AUTOMATLogik::shutterOpenText($row), 'close' => AUTOMATLogik::shutterCloseText($row)];
+                    'open' => AUTOMATLogik::shutterOpenText($row), 'close' => AUTOMATLogik::shutterCloseText($row),
+                    // shutters 1.1: letzter Befehl von Automat (Wert, Unixzeit) oder null
+                    'lastCommand' => is_array($lc) ? ['value' => (float)$lc[0], 'ts' => (int)$lc[1]] : null];
             }
         }
         return $out;
