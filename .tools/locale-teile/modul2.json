@@ -378,5 +378,15 @@
  "%s automations from the assistant": "%s Automatismen aus dem Assistenten",
  "0. Easiest with \"🧭 Setup assistant\": one page per kind, tick the suggestions, done.": "0. Am einfachsten mit „🧭 Einrichtungsassistent“: eine Seite je Art, Vorschläge abhaken, fertig.",
  "🧭 New from Symcon 9.1: setup assistant — one page per kind of automation, tick the suggestions from your devices, set the most important values, done.": "🧭 Neu ab Symcon 9.1: Einrichtungsassistent — eine Seite je Art von Automatismus, Vorschläge aus deinen Geräten abhaken, die wichtigsten Werte einstellen, fertig.",
- "🔎 What is already set up (also in another Automat instance) is no longer suggested; the same door found several times appears only once.": "🔎 Was schon angelegt ist (auch in einer anderen Automat-Instanz), wird nicht mehr vorgeschlagen; dieselbe Tür, mehrfach gefunden, erscheint nur einmal."
+ "🔎 What is already set up (also in another Automat instance) is no longer suggested; the same door found several times appears only once.": "🔎 Was schon angelegt ist (auch in einer anderen Automat-Instanz), wird nicht mehr vorgeschlagen; dieselbe Tür, mehrfach gefunden, erscheint nur einmal.",
+ "Switch house mode automatically": "Hausmodus automatisch umschalten",
+ "Public holidays like weekends": "Feiertage wie Wochenende",
+ "Other presence source": "Andere Anwesenheitsquelle",
+ "Presence variable": "Anwesenheits-Variable",
+ "Variable inverted": "Variable umgekehrt",
+ "Also report faults": "Auch Störungen melden",
+ "Quiet hours": "Ruhezeit",
+ "Create an empty automation": "Leeren Automatismus anlegen",
+ "Room (optional)": "Raum (optional)",
+ "📝 Clearer forms: every field has a short label (at most 40 characters, nothing cut off any more); the explanation is right below the field — in the form, in every edit dialog and in the setup assistant.": "📝 Übersichtlichere Formulare: Jedes Feld hat eine kurze Beschriftung (höchstens 40 Zeichen, nichts wird mehr abgeschnitten); die Erklärung steht direkt darunter — im Formular, in jedem Bearbeiten-Dialog und im Einrichtungsassistenten."
 }

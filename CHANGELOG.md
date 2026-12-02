@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.1 (Build 72) — 02.12.2026
+
+- Formular-Optik nach SUITE.md „Einheitliche Formular-Optik“ (Dietmar 02.12.2026: „baue 0.4.1 nach SUITE.md“; vorher 56 Eingabefelder über 40 Zeichen in Formular und Assistent, dazu die Dialoge): Beschriftung höchstens 40 Zeichen, der bisherige lange Text als Erklärungszeile `<Feld>Hint` direkt darunter (Übersetzungen bleiben gültig).
+  - Katalog: `AUTOMATKatalog::SHORT_CAPTIONS` (60 Felder) → `fieldDefs()` setzt `c` kurz und `h` = alter Text; Dialog zeigt `<n>Hint` mit dem Feld zusammen, `UIDeps` blendet die Erklärung mit aus.
+  - Hauptformular: Hausmodus (automatisch umschalten, Helligkeitssensor, Haltezeit, Feiertage, Anwesenheit, umgekehrt), Meldungen (Störungen, Ruhezeit); Dialog: Raum, Probelauf.
+  - Assistent: Arten-Häkchen = Art, Zahlen als Erklärung; Vorschlags-Häkchen = Name des künftigen Automatismus (gekürzt auf 40), Raum/Vorschlag/Warnung als Erklärung; „Leeren Automatismus anlegen“; Einstellungen mit Erklärung.
+- Prüfstand 833 (Block X): misst jede sichtbare Beschriftung von Eingabefeldern in Formular, allen Dialogen und Assistentenseiten auf Deutsch und Englisch; jede `<Feld>Hint`-Zeile steht hinter ihrem Feld; ausgeblendete Felder nehmen ihre Erklärung mit.
+
 ## 0.4.0 (Build 71) — 02.12.2026
 
 - Einrichtungsassistent ab Symcon 9.1 (Dietmar 02.12.2026: „eine Assi-Seite je schaltbarem Ereignis“ → eine Seite je Art; Mindestversion bleibt 9.0): PopupAlert `Wizard` mit Seiten „Arten“ (WK_<Art>, vorab angehakt bei Vorschlägen) → je Art `k_<Art>` (40 feste Plätze WP_<Art>_<i>, leerer Automatismus WE_<Art>, Einstellungen WS_<Art>_<Feld> aus `AUTOMATKatalog::WIZ_FIELDS`) → „Zusammenfassung“. Entwurf im Attribut `WizardDraft`; der Assistent schreibt NIE die Liste (SUITE.md Regel 3), sondern zeigt nach „OK“ den Knopf „➕ … aus dem Assistenten in die Liste“, der über `insertRows()` die OFFENE Liste füllt (derselbe Weg wie „Entdecken → Übernehmen“, am 02.12.2026 an Testinstanz #38186 gespeichert). nextPage nur aus eigenen Häkchen bzw. dem Entwurf der Seite „Arten“; onUndo setzt einfache Felder zurück. Neue, leere Instanz: öffnet einmal von selbst (`WizardAutoShown`). Ab 9.1 startet „Entdecken“ zugeklappt.

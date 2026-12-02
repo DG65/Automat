@@ -2936,7 +2936,8 @@ check('Gelesene Zeile enthält nur noch Felder der eigenen Art', count($rw) < 60
 $lvB = json_decode($m->GetConfigurationForm(), true);
 $lvRow = $find($lvB['elements'], 'Automations')['values'][0];
 check('Liste im Formular liefert die bereinigte Zeile (beim nächsten Übernehmen gespeichert)', !array_key_exists('zs_t1', $lvRow) && !array_key_exists('al_mel1', $lvRow));
-check('Dialog eines bestehenden Automatismus: nur dessen Abschnitt, klein', strpos($clean, '"sec_bewegung"') !== false && strpos($clean, '"sec_rollladen"') === false && strlen($clean) < 30000, (string)strlen($clean));
+// 0.4.1: Erklärungszeilen (<Feld>Hint) machen den Dialog etwas größer; Maßstab bleibt „nur der eigene Abschnitt“
+check('Dialog eines bestehenden Automatismus: nur dessen Abschnitt, klein', strpos($clean, '"sec_bewegung"') !== false && strpos($clean, '"sec_rollladen"') === false && strlen($clean) < 34000, (string)strlen($clean));
 check('Art lässt sich bei bestehenden Automatismen nicht umstellen', strpos(json_encode(json_decode($clean, true)), '"name":"Type"') !== false && strpos($clean, '"enabled":false') !== false);
 $newDlg = $m->UIEditForm('', '');
 check('Neuer Automatismus über „+“: erst Art wählen, keine Abschnitte', strpos($newDlg, 'NewHint') !== false && preg_match('/"sec_(?!when)/', $newDlg) === 0 && strlen($newDlg) < 15000, (string)strlen($newDlg));
@@ -3459,7 +3460,7 @@ $wKind['WK_zeitschalt'] = true;
 check('Weiter von „Arten“ → erste angehakte Art', $m->UIWizardNext('start', json_encode($wKind)) === 'k_fertig');
 $m->UIWizardStore('start', json_encode($wKind));
 $wItems = $m->UIWizardItems('fertig');
-$wSlots = array_values(array_filter($wItems, fn($e) => strpos((string)($e['name'] ?? ''), 'WP_fertig_') === 0));
+$wSlots = array_values(array_filter($wItems, fn($e) => ($e['type'] ?? '') === 'CheckBox' && strpos((string)($e['name'] ?? ''), 'WP_fertig_') === 0));
 check('Art-Seite: feste Zahl an Plätzen, sichtbar nur so viele wie Vorschläge', count($wSlots) === 40 && count(array_filter($wSlots, fn($e) => $e['visible'])) === min(40, count($wSugg)));
 check('… mit den wichtigsten Einstellungen (Nachlauf, Meldung)', wzFind($wItems, 'WS_fertig_gf_nach') !== null && wzFind($wItems, 'WS_fertig_gf_push') !== null);
 $wVals = ['WE_fertig' => false, 'WS_fertig_gf_nach' => 7, 'WS_fertig_gf_push' => false];
@@ -3508,6 +3509,117 @@ $wE1 = wzFind(json_decode($wE->GetConfigurationForm(), true)['elements'], 'Wizar
 $wE2 = wzFind(json_decode($wE->GetConfigurationForm(), true)['elements'], 'Wizard');
 check('Leere Instanz: öffnet sich beim ersten Öffnen von selbst, danach nicht mehr', ($wE1['visible'] ?? null) === true && ($wE2['visible'] ?? null) === false);
 $GLOBALS['KERNEL'] = '9.0';
+
+heading('X. Formular-Optik: Beschriftung höchstens 40 Zeichen, Erklärung als <Feld>Hint (SUITE.md, 0.4.1)');
+$xInputs = ['NumberSpinner', 'CheckBox', 'Select', 'SelectVariable', 'ValidationTextBox', 'SelectTime', 'SelectScript', 'SelectInstance', 'SelectObject',
+    'PasswordTextBox', 'SelectColor', 'SelectDateTime', 'SelectLocation', 'HorizontalSlider', 'SelectFile', 'SelectMedia', 'SelectEvent', 'SelectCategory', 'SelectLink'];
+// Ältere Statuszeilen, deren Name zufällig auf „Hint“ endet (kein Feld dazu)
+$xLegacy = ['LightHint', 'NewHint'];
+$xSources = function () use ($m): array {
+    $GLOBALS['KERNEL'] = '9.1';
+    $src = ['Formular' => json_decode($m->GetConfigurationForm(), true)['elements']];
+    foreach (array_keys(AUTOMATKatalog::TYPES) as $t) {
+        $src['Dialog ' . $t] = json_decode($m->UIEditForm('', $t), true);
+        $src['Assistent ' . $t] = $m->UIWizardItems($t);
+    }
+    $src['Assistent start'] = $m->UIWizardItems('start');
+    $GLOBALS['KERNEL'] = '9.0';
+    return $src;
+};
+$xLong = function (array $src, bool $de) use ($xInputs): array {
+    $bad = [];
+    $walk = function ($els, $where) use (&$walk, &$bad, $xInputs, $de) {
+        foreach ($els as $e) {
+            if (!is_array($e)) {
+                continue;
+            }
+            $c = (string)($e['caption'] ?? '');
+            if ($de) {
+                $c = $GLOBALS['DE'][$c] ?? $c;
+            }
+            if (in_array($e['type'] ?? '', $xInputs, true) && ($e['visible'] ?? true) !== false && mb_strlen($c) > 40) {
+                $bad[$where . ': ' . $c] = true;
+            }
+            foreach (['items', 'elements'] as $k) {
+                if (isset($e[$k]) && is_array($e[$k])) {
+                    $walk($e[$k], $where);
+                }
+            }
+            if (isset($e['popup']['items'])) {
+                $walk($e['popup']['items'], $where);
+            }
+        }
+    };
+    foreach ($src as $where => $els) {
+        $walk(is_array($els) ? $els : [], $where);
+    }
+    return array_keys($bad);
+};
+$xDe = $xLong($xSources(), true);
+check('Deutsch: keine sichtbare Beschriftung eines Eingabefelds über 40 Zeichen (Formular, alle Dialoge, Assistent)', $xDe === [], implode(' | ', array_slice($xDe, 0, 6)) . ' (' . count($xDe) . ')');
+AUTOMATText::setzen(null);
+$xEn = $xLong($xSources(), false);
+AUTOMATText::setzen(function (string $t): string { return $GLOBALS['DE'][$t] ?? $t; });
+check('Englisch: ebenso', $xEn === [], implode(' | ', array_slice($xEn, 0, 6)) . ' (' . count($xEn) . ')');
+// Jede <Feld>Hint-Zeile steht direkt hinter ihrem Feld (dazwischen nur weitere Plätze desselben Felds und Statuszeilen)
+$xBadHint = [];
+$xHints = 0;
+$xCheck = function ($els, $where) use (&$xCheck, &$xBadHint, &$xHints, $xInputs, $xLegacy) {
+    $els = array_values(array_filter(is_array($els) ? $els : [], 'is_array'));
+    foreach ($els as $i => $e) {
+        foreach (['items', 'elements'] as $k) {
+            if (isset($e[$k]) && is_array($e[$k])) {
+                $xCheck($e[$k], $where);
+            }
+        }
+        $n = (string)($e['name'] ?? '');
+        if (($e['type'] ?? '') !== 'Label' || substr($n, -4) !== 'Hint' || in_array($n, $xLegacy, true)) {
+            continue;
+        }
+        $xHints++;
+        $field = substr($n, 0, -4);
+        $ok = false;
+        for ($j = $i - 1; $j >= 0; $j--) {
+            $p = $els[$j];
+            $pn = (string)($p['name'] ?? '');
+            $isField = $pn === $field || preg_match('/^' . preg_quote($field, '/') . '\d+$/', $pn);
+            $inRow = ($p['type'] ?? '') === 'RowLayout' && in_array($field, array_column($p['items'] ?? [], 'name'), true);
+            if ($isField || $inRow) {
+                $ok = true;
+                break;
+            }
+            if (in_array($p['type'] ?? '', $xInputs, true) || ($p['type'] ?? '') === 'RowLayout') {
+                break; // ein anderes Feld dazwischen
+            }
+        }
+        if (!$ok) {
+            $xBadHint[] = $where . ': ' . $n;
+        }
+        if (($e['visible'] ?? true) === false && isset($els[$i - 1]) && ($els[$i - 1]['visible'] ?? true) === true && ($els[$i - 1]['name'] ?? '') === $field) {
+            $xBadHint[] = $where . ': ' . $n . ' unsichtbar, Feld sichtbar';
+        }
+    }
+};
+foreach ($xSources() as $where => $els) {
+    $xCheck($els, $where);
+}
+check('Jede Erklärung <Feld>Hint steht direkt hinter ihrem Feld (' . $xHints . ' geprüft)', $xBadHint === [] && $xHints > 100, implode(' | ', array_slice($xBadHint, 0, 6)));
+// Jeder gekürzte Katalogtext hat seine Erklärung und beide Sprachen
+$xMiss = [];
+foreach (array_keys(AUTOMATKatalog::TYPES) as $t) {
+    foreach (AUTOMATKatalog::fields($t) as $f) {
+        if (isset($f['n'], AUTOMATKatalog::SHORT_CAPTIONS[$f['n']]) && (!isset($f['h']) || !isset($GLOBALS['DE'][AUTOMATKatalog::SHORT_CAPTIONS[$f['n']]]))) {
+            $xMiss[] = $f['n'];
+        }
+    }
+}
+check('Gekürzte Katalogfelder: Erklärung vorhanden, kurze Beschriftung übersetzt', $xMiss === [], implode(', ', $xMiss));
+$xDlg = json_decode($m->UIEditForm('aflur1', 'bewegung'), true);
+check('Dialog: Erklärung zum Impuls-Schalter steht als bl_impulsHint unter dem Feld, Beschriftung kurz',
+    strpos((string)(wzFind($xDlg, 'bl_impulsHint')['caption'] ?? ''), 'nie (oder erst sehr spät)') !== false && mb_strlen((string)(wzFind($xDlg, 'bl_impuls')['caption'] ?? '')) <= 40);
+$m->fieldUpdates = [];
+$m->UIDeps('taster', json_encode(['tg_kakt' => 0, 'tg_dakt' => 0, 'tg_lakt' => 0]));
+check('Feld per Auswahl ausgeblendet: seine Erklärung verschwindet mit (UIDeps)', in_array(['tg_kzwertHint', 'visible', false], $m->fieldUpdates, true));
 
 require __DIR__ . '/test-englisch.inc.php';
 

@@ -50,3 +50,6 @@ Stolpersteine). Kickoff mit Recherche (Symcon-Ökosystem + 11 andere Systeme): `
   Entwurf `WizardDraft` → Knopf `WizardApplyBtn` → `insertRows()` in die offene Liste. Seiten haben feste Feldnamen (40 Plätze
   je Art), Prüfstand W prüft Regel 6/7 (nur eigene Felder, Parameterzahl). `AUTOMATErkennung::uncovered()` entscheidet, was
   als angelegt gilt (auch Zeilen anderer Automat-Instanzen). Nicht live geprüft: der ganze Assistent in der Konsole.
+- Ab 0.4.1: Formular-Optik nach SUITE.md — Eingabefeld-Beschriftung höchstens 40 Zeichen, Erklärung als `<Feld>Hint`-Label direkt
+  darunter. Lange Katalogtexte über `AUTOMATKatalog::SHORT_CAPTIONS` (alter Text → `h`). Prüfstand X misst Formular, alle Dialoge
+  und Assistentenseiten in DE und EN — neue Felder gleich kurz anlegen.

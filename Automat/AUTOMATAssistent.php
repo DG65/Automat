@@ -24,6 +24,12 @@ trait AUTOMATAssistent
         return 40;
     }
 
+    /** Beschriftung höchstens 40 Zeichen (SUITE.md „Einheitliche Formular-Optik“); der volle Text steht in der Erklärung darunter. */
+    private static function wizardShort(string $text): string
+    {
+        return mb_strlen($text) > 40 ? rtrim(mb_substr($text, 0, 39)) . '…' : $text;
+    }
+
     /** Den Assistenten gibt es erst ab Symcon 9.1 (Seiten im Popup); Mindestversion des Moduls bleibt 9.0. */
     private function wizardAvailable(): bool
     {
@@ -215,8 +221,10 @@ trait AUTOMATAssistent
                 $have = count($this->wizardExisting($t));
                 $info = ($n > 0 ? AUTOMATText::t('%s suggestions', $n) : AUTOMATText::t('no suggestions'))
                     . ($have > 0 ? AUTOMATText::t(', %s already set up', $have) : '');
-                $items[] = ['type' => 'CheckBox', 'name' => 'WK_' . $t, 'caption' => AUTOMATKatalog::label($t) . ' — ' . $info,
+                // Beschriftung = Art (höchstens 40 Zeichen, SUITE.md), Zahlen als Erklärung darunter
+                $items[] = ['type' => 'CheckBox', 'name' => 'WK_' . $t, 'caption' => AUTOMATKatalog::label($t),
                     'value' => $chosen !== [] ? in_array($t, $chosen, true) : $n > 0];
+                $items[] = ['type' => 'Label', 'name' => 'WK_' . $t . 'Hint', 'caption' => '      ' . $info];
             }
         }
         return $items;
@@ -255,17 +263,23 @@ trait AUTOMATAssistent
             })) : [];
             $room = $s !== null ? (trim((string)$s['room']) ?: AUTOMATText::t('no room')) : '';
             $val = $s !== null ? (array_key_exists($s['key'], $prev) ? (bool)$prev[$s['key']] : $warn === []) : false;
+            // Beschriftung = Name des künftigen Automatismus (kurz), Raum und Vorschlag als Erklärung darunter (SUITE.md)
             $items[] = ['type' => 'CheckBox', 'name' => 'WP_' . $t . '_' . $i, 'visible' => $s !== null, 'value' => $val,
-                'caption' => $s !== null ? $room . ' · ' . $s['title'] : ''];
+                'caption' => $s !== null ? self::wizardShort((string)($s['row']['Name'] ?? $s['title'])) : ''];
+            $hint = $s !== null ? $room . ' · ' . $s['title'] : '';
             if ($warn !== []) {
-                $items[] = ['type' => 'Label', 'caption' => '      ' . mb_substr((string)$warn[0], 0, 200) . (count($warn) > 1 ? AUTOMATText::t(' (+%s more)', count($warn) - 1) : '')];
+                $hint .= "\n" . mb_substr((string)$warn[0], 0, 200) . (count($warn) > 1 ? AUTOMATText::t(' (+%s more)', count($warn) - 1) : '');
             }
+            $items[] = ['type' => 'Label', 'name' => 'WP_' . $t . '_' . $i . 'Hint', 'visible' => $s !== null, 'caption' => $hint];
         }
         if (count($sugg) > self::wizSlots()) {
             $items[] = ['type' => 'Label', 'caption' => AUTOMATText::t('ℹ️ %s more suggestions of this kind are in "🔎 Discover".', count($sugg) - self::wizSlots())];
         }
-        $items[] = ['type' => 'CheckBox', 'name' => 'WE_' . $t, 'visible' => $sugg === [] && !($houseWide && $have !== []),
-            'caption' => AUTOMATText::t('Create an empty automation of this kind anyway (enter the devices afterwards with ✏️)'), 'value' => (bool)($d['empty'][$t] ?? false)];
+        $emptyShown = $sugg === [] && !($houseWide && $have !== []);
+        $items[] = ['type' => 'CheckBox', 'name' => 'WE_' . $t, 'visible' => $emptyShown,
+            'caption' => AUTOMATText::t('Create an empty automation'), 'value' => (bool)($d['empty'][$t] ?? false)];
+        $items[] = ['type' => 'Label', 'name' => 'WE_' . $t . 'Hint', 'visible' => $emptyShown,
+            'caption' => AUTOMATText::t('Create an empty automation of this kind anyway (enter the devices afterwards with ✏️)')];
         $fields = self::wizardFieldDefs($t);
         if ($fields !== []) {
             $items[] = ['type' => 'Label', 'caption' => AUTOMATText::t('Settings for the automations created here (changeable later with ✏️):'), 'bold' => true];
@@ -278,6 +292,9 @@ trait AUTOMATAssistent
             } else {
                 $items[] = $el + ['type' => 'NumberSpinner', 'value' => $f['k'] === 'float' ? (float)$v : (int)$v, 'digits' => $f['k'] === 'float' ? 1 : 0,
                     'suffix' => $f['suffix'] ?? '', 'minimum' => $f['min'] ?? 0, 'maximum' => $f['max'] ?? 100000];
+            }
+            if (isset($f['h'])) {
+                $items[] = ['type' => 'Label', 'name' => 'WS_' . $t . '_' . $n . 'Hint', 'caption' => $f['h']];
             }
         }
         return $items;

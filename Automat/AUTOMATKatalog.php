@@ -192,6 +192,72 @@ class AUTOMATKatalog
         'szene'       => ['sz_verz'],
         'ruecksetzen' => ['mr_halt'],
     ];
+    /**
+     * Kurze Beschriftungen (SUITE.md „Einheitliche Formular-Optik“, höchstens 40 Zeichen, ab 0.4.1). Der bisherige lange
+     * Text wird zur Erklärung 'h' (im Formular als Zeile <Feld>Hint direkt unter dem Feld).
+     */
+    public const SHORT_CAPTIONS = [
+        'zl_vorwarn' => 'Pre-warning before off',
+        'zl_nachtrigger' => 'Retrigger extends the time',
+        'zl_nachtwert' => 'Brightness at night',
+        'bl_impuls' => 'Restart follow-up on every report',
+        'bl_melmax' => 'Sensor reset time',
+        'bl_vorwarn' => 'Pre-warning before off',
+        'bl_nachtwert' => 'Brightness at night',
+        'bl_handpause' => 'Pause after manual off',
+        'bl_lernen' => 'Learn follow-up time',
+        'bl_hintmin' => 'Sign active above',
+        'dz_lux' => 'Own brightness sensor (optional)',
+        'fo_invert' => 'Contacts: true = closed',
+        'wa_wert' => 'Comparison value',
+        'wa_pick' => '… or choose a value',
+        'wa_frei' => 'OK again from',
+        'wa_ende' => 'Send all-clear',
+        'wa_push' => 'Notify',
+        'gf_minlauf' => 'Minimum run time',
+        'gf_nach' => 'Time below the threshold',
+        'gf_text' => 'Notification text',
+        'gf_push' => 'Notify',
+        'an_weg' => 'Waiting time for "nobody home"',
+        'an_push' => 'Notify leaving and coming home',
+        'gc_aus' => 'Switch devices off right away',
+        'gc_push' => 'Notify',
+        'gc_ok' => 'Also notify "All closed"',
+        'kl_impuls' => 'Bell always reports the same value',
+        'kl_push' => 'Notify',
+        'kl_bild' => 'Camera image (optional)',
+        'sl_min' => 'Minimum indoor temperature',
+        'sl_kon' => 'Window contact',
+        'sl_push' => 'Notify',
+        'af_push' => 'Notify',
+        'zs_aus' => 'Switch-off time',
+        'zs_feiertag' => 'On public holidays',
+        'al_invert' => 'Sensors inverted (true = OK)',
+        'al_hochwert' => 'Value for "shutter open"',
+        'al_aus' => 'Switch off',
+        'al_push' => 'Notify',
+        'al_wdh' => 'Remind every',
+        'rl_auf' => 'Value for "open"',
+        'rl_tuer' => 'Door/window contact',
+        'rl_push' => 'Notify lock-out protection',
+        'lf_ok' => 'Good again below',
+        'lf_kon' => 'Window contact',
+        'lf_wdh' => 'Remind every',
+        'lf_push' => 'Notify',
+        'tg_in' => 'Button variable',
+        'tg_kzwert' => 'Value',
+        'tg_dwert' => 'Value for "double"',
+        'tg_dzwert' => 'Value',
+        'tg_lzwert' => 'Value',
+        'wl_zeit' => 'Time',
+        'wl_wecker' => 'Wake-up time variable',
+        'sz_verz' => 'Delay',
+        'sz_wert' => 'Value',
+        'sz_push' => 'Notify what was switched',
+        'mr_halt' => 'Hold time',
+        'tg_kwert' => 'Value for "short"',
+        'tg_lwert' => 'Value for "long"',
+    ];
     public const SZ_ACTIONS = [0 => 'switch off', 1 => 'switch on', 2 => 'set to a value'];
     public const TG_ACTIONS = [0 => 'nothing', 1 => 'toggle (on ↔ off)', 2 => 'switch on', 3 => 'switch off', 4 => 'set to a value', 5 => 'set house mode (value 0 Day … 4 Holiday)'];
     public const RL_UP = [0 => 'at a set time', 1 => 'at sunrise (± offset)', 2 => 'when the house mode changes to "Day"'];
@@ -276,6 +342,9 @@ class AUTOMATKatalog
             if (isset($f['c'])) {
                 $f['c'] = AUTOMATText::t($f['c']);
             }
+            if (isset($f['h'])) {
+                $f['h'] = AUTOMATText::t($f['h']);
+            }
             if (isset($f['help'])) {
                 $f['help'] = [AUTOMATText::t($f['help'][0]), array_map(function ($line) {
                     return AUTOMATText::t($line);
@@ -289,8 +358,22 @@ class AUTOMATKatalog
         return $out;
     }
 
-    /** Felder je Typ mit den englischen Quelltexten (für alles, was nur Aufbau und Standardwerte braucht). */
+    /** Felder je Typ mit den englischen Quelltexten; lange Beschriftungen werden kurz, der alte Text zur Erklärung 'h'. */
     private static function fieldDefs(string $type): array
+    {
+        $out = [];
+        foreach (self::fieldDefsRaw($type) as $f) {
+            if (isset($f['n'], self::SHORT_CAPTIONS[$f['n']]) && ($f['k'] ?? '') !== 'info') {
+                $f['h'] = $f['c'];
+                $f['c'] = self::SHORT_CAPTIONS[$f['n']];
+            }
+            $out[] = $f;
+        }
+        return $out;
+    }
+
+    /** Felder je Typ wie ursprünglich geschrieben (für alles, was nur Aufbau und Standardwerte braucht). */
+    private static function fieldDefsRaw(string $type): array
     {
         switch ($type) {
             case 'zeitlicht':

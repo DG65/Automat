@@ -97,6 +97,9 @@ class Automat extends IPSModule
     // (Toolkit-Präzedenzfall Batteriewächter) — bis dahin steht die Geschichte im CHANGELOG.
     // Neu bis Version: ab der ersten Store-Veröffentlichung (0.1.32, 14.10.2026) gepflegt.
     private const NEWS_VERSIONS = [
+        '0.4.1' => [
+            '📝 Clearer forms: every field has a short label (at most 40 characters, nothing cut off any more); the explanation is right below the field — in the form, in every edit dialog and in the setup assistant.',
+        ],
         '0.4.0' => [
             '🧭 New from Symcon 9.1: setup assistant — one page per kind of automation, tick the suggestions from your devices, set the most important values, done.',
             '🔎 What is already set up (also in another Automat instance) is no longer suggested; the same door found several times appears only once.',
@@ -3021,9 +3024,11 @@ class Automat extends IPSModule
             ['type' => 'Select', 'name' => 'Type', 'caption' => AUTOMATText::t('Kind of automation'), 'options' => $typeOpts, 'value' => $type, 'width' => '420px', 'onChange' => 'AUTOMAT_UIDialogType($id, $Type);', 'enabled' => $isNew || !AUTOMATKatalog::has($type)],
             ['type' => 'Label', 'name' => 'TypeDesc', 'caption' => AUTOMATKatalog::has($type) ? AUTOMATKatalog::types()[$type]['desc'] : AUTOMATText::t('Choose the kind first — then the matching settings appear.')],
             ['type' => 'ValidationTextBox', 'name' => 'Name', 'caption' => AUTOMATText::t('Name (e.g. "Hallway light")'), 'width' => '420px'],
-            ['type' => 'ValidationTextBox', 'name' => 'Room', 'caption' => AUTOMATText::t('Room (optional, for overview and tile)'), 'width' => '420px'],
+            ['type' => 'ValidationTextBox', 'name' => 'Room', 'caption' => AUTOMATText::t('Room (optional)'), 'width' => '420px'],
+            ['type' => 'Label', 'name' => 'RoomHint', 'caption' => AUTOMATText::t('Room (optional, for overview and tile)')],
             ['type' => 'CheckBox', 'name' => 'Enabled', 'caption' => AUTOMATText::t('Active'), 'value' => true],
-            ['type' => 'CheckBox', 'name' => 'Dry', 'caption' => AUTOMATText::t('🧪 Dry run: switch nothing and send no notifications, only record in the log what would have happened'), 'value' => false],
+            ['type' => 'CheckBox', 'name' => 'Dry', 'caption' => AUTOMATText::t('🧪 Dry run'), 'value' => false],
+            ['type' => 'Label', 'name' => 'DryHint', 'caption' => AUTOMATText::t('🧪 Dry run: switch nothing and send no notifications, only record in the log what would have happened')],
             ['type' => 'ValidationTextBox', 'name' => 'Uid', 'caption' => AUTOMATText::t('ID'), 'visible' => false, 'value' => $isNew ? $this->newUid($this->rows()) : $uid],
             ['type' => 'ValidationTextBox', 'name' => 'TypeLabel', 'caption' => AUTOMATText::t('Type'), 'visible' => false, 'value' => AUTOMATKatalog::has($type) ? AUTOMATKatalog::label($type) : ''],
         ];
@@ -3133,6 +3138,10 @@ class Automat extends IPSModule
                 $msg = $problems[$e['name']] ?? '';
                 $els[] = ['type' => 'Label', 'name' => 'chk_' . $e['name'], 'caption' => $msg, 'color' => 0xFF0000, 'visible' => $msg !== ''];
             }
+        }
+        if (isset($f['h'], $f['n'])) {
+            // Erklärung unter dem Feld (SUITE.md: Beschriftung kurz, Erklärung als <Feld>Hint), mit dem Feld aus-/eingeblendet
+            $els[] = ['type' => 'Label', 'name' => $f['n'] . 'Hint', 'caption' => $f['h'], 'visible' => $show];
         }
         if (isset($f['help'])) {
             [$question, $lines] = $f['help'];
@@ -3253,6 +3262,9 @@ class Automat extends IPSModule
             }, range(1, AUTOMATKatalog::slots($f['n']))) : [$f['n']];
             foreach ($names as $n) {
                 $this->UpdateFormField($n, 'visible', $vis);
+            }
+            if (isset($f['h'])) {
+                $this->UpdateFormField($f['n'] . 'Hint', 'visible', $vis);
             }
         }
     }
@@ -4553,7 +4565,8 @@ class Automat extends IPSModule
             'type' => 'ExpansionPanel', 'expanded' => false, 'caption' => AUTOMATText::t('🏠  House mode (current: %s%s)', $mode, AUTOMATText::t($auto ? ', changes automatically' : ', automatic off')),
             'items' => [
                 ['type' => 'Label', 'caption' => AUTOMATText::t('The house mode is a variable of this instance (Day, Evening, Night, Away, Holiday) — set by hand, via tile, via script or automatically here. Automations can be restricted to modes; lights use the night value in "Night".')],
-                ['type' => 'CheckBox', 'name' => 'cfg_ModeAuto', 'caption' => AUTOMATText::t('Switch house mode automatically by time of day: Day, Evening, Night (exactly when is set below — e.g. Evening from sunset)'), 'onChange' => 'AUTOMAT_UIModeAutoChanged($id, $cfg_ModeAuto);'],
+                ['type' => 'CheckBox', 'name' => 'cfg_ModeAuto', 'caption' => AUTOMATText::t('Switch house mode automatically'), 'onChange' => 'AUTOMAT_UIModeAutoChanged($id, $cfg_ModeAuto);'],
+                ['type' => 'Label', 'name' => 'cfg_ModeAutoHint', 'caption' => AUTOMATText::t('Switch house mode automatically by time of day: Day, Evening, Night (exactly when is set below — e.g. Evening from sunset)')],
                 ['type' => 'Label', 'name' => 'ModeAutoState', 'caption' => $this->modeAutoLine($auto)],
                 ['type' => 'Select', 'name' => 'cfg_DayRef', 'caption' => AUTOMATText::t('Day starts'), 'width' => '520px', 'onChange' => $onRef, 'options' => $dayOpts],
                 ['type' => 'SelectTime', 'name' => 'cfg_DayFrom', 'caption' => AUTOMATText::t('Day starts at'), 'visible' => $dayRef === 0],
@@ -4562,23 +4575,28 @@ class Automat extends IPSModule
                 ['type' => 'SelectTime', 'name' => 'cfg_EveningFrom', 'caption' => AUTOMATText::t('Evening starts at'), 'visible' => $eveRef === 1],
                 ['type' => 'NumberSpinner', 'name' => 'cfg_EveningOffset', 'caption' => AUTOMATText::t('Offset (− = earlier, + = later)'), 'suffix' => ' min', 'minimum' => -240, 'maximum' => 240, 'visible' => isset(self::EVE_EVENTS[$eveRef])],
                 ['type' => 'Label', 'name' => 'LightHead', 'caption' => AUTOMATText::t('— Brightness outside (for house mode, shutters "when it gets dark" and dusk) —'), 'bold' => true, 'visible' => $useLight],
-                ['type' => 'SelectVariable', 'name' => 'cfg_LightVar', 'caption' => AUTOMATText::t('Brightness or irradiance sensor (e.g. weather station, global radiation)'), 'width' => '520px', 'visible' => $useLight],
+                ['type' => 'SelectVariable', 'name' => 'cfg_LightVar', 'caption' => AUTOMATText::t('Brightness sensor'), 'width' => '520px', 'visible' => $useLight],
+                ['type' => 'Label', 'name' => 'cfg_LightVarHint', 'caption' => AUTOMATText::t('Brightness or irradiance sensor (e.g. weather station, global radiation)'), 'visible' => $useLight],
                 ['type' => 'NumberSpinner', 'name' => 'cfg_LightDay', 'caption' => AUTOMATText::t('Bright from'), 'digits' => 0, 'suffix' => $lightUnit !== '' ? ' ' . $lightUnit : '', 'minimum' => 0, 'maximum' => 200000, 'visible' => $useLight],
                 ['type' => 'NumberSpinner', 'name' => 'cfg_LightNight', 'caption' => AUTOMATText::t('Dark below'), 'digits' => 0, 'suffix' => $lightUnit !== '' ? ' ' . $lightUnit : '', 'minimum' => 0, 'maximum' => 200000, 'visible' => $useLight],
-                ['type' => 'NumberSpinner', 'name' => 'cfg_LightHold', 'caption' => AUTOMATText::t('Hold time (how long the value must stay beyond the threshold)'), 'suffix' => ' min', 'minimum' => 0, 'maximum' => 120, 'visible' => $useLight],
+                ['type' => 'NumberSpinner', 'name' => 'cfg_LightHold', 'caption' => AUTOMATText::t('Hold time'), 'suffix' => ' min', 'minimum' => 0, 'maximum' => 120, 'visible' => $useLight],
+                ['type' => 'Label', 'name' => 'cfg_LightHoldHint', 'caption' => AUTOMATText::t('Hold time (how long the value must stay beyond the threshold)'), 'visible' => $useLight],
                 ['type' => 'Label', 'name' => 'LightHint', 'caption' => $lightHint, 'visible' => $useLight],
                 ['type' => 'Select', 'name' => 'cfg_NightRef', 'caption' => AUTOMATText::t('Night starts'), 'width' => '520px', 'onChange' => $onRef, 'options' => $nightOpts],
                 ['type' => 'SelectTime', 'name' => 'cfg_NightFrom', 'caption' => AUTOMATText::t('Night starts at'), 'visible' => !isset(self::NIGHT_EVENTS[$nightRef])],
                 ['type' => 'NumberSpinner', 'name' => 'cfg_NightOffset', 'caption' => AUTOMATText::t('Offset (− = earlier, + = later)'), 'suffix' => ' min', 'minimum' => -240, 'maximum' => 240, 'visible' => isset(self::NIGHT_EVENTS[$nightRef])],
                 ['type' => 'Label', 'name' => 'LocationInfo', 'caption' => $loc, 'visible' => $loc !== ''],
-                ['type' => 'Select', 'name' => 'cfg_Bundesland', 'caption' => AUTOMATText::t('Treat public holidays like weekends (shutters, wake-up light, timer)'), 'width' => '520px', 'options' => array_map(function ($k, $v) {
+                ['type' => 'Select', 'name' => 'cfg_Bundesland', 'caption' => AUTOMATText::t('Public holidays like weekends'), 'width' => '520px', 'options' => array_map(function ($k, $v) {
                     return ['caption' => $v, 'value' => (string)$k];
                 }, array_keys(AUTOMATKatalog::tr(AUTOMATKatalog::LAENDER)), AUTOMATKatalog::tr(AUTOMATKatalog::LAENDER))],
+                ['type' => 'Label', 'name' => 'cfg_BundeslandHint', 'caption' => AUTOMATText::t('Treat public holidays like weekends (shutters, wake-up light, timer)')],
                 ['type' => 'Label', 'caption' => $this->holidayLine()],
                 ['type' => 'Label', 'caption' => AUTOMATText::t('— Presence —'), 'bold' => true],
                 ['type' => 'Label', 'name' => 'PresenceSource', 'caption' => $presText, 'color' => strpos($presText, '🔗') !== false ? 0x2E8B3D : -1],
-                ['type' => 'SelectVariable', 'name' => 'cfg_PresenceVar', 'caption' => AUTOMATText::t($presField ? 'Other presence source (takes priority over the automation; bool: true = someone at home)' : 'Presence variable (only needed without the automation "Combine presence"; bool: true = someone at home)'), 'width' => '520px', 'visible' => $presShow],
-                ['type' => 'CheckBox', 'name' => 'cfg_PresenceInvert', 'caption' => AUTOMATText::t('Variable is inverted (true = nobody there, e.g. "Away")'), 'visible' => $presShow],
+                ['type' => 'SelectVariable', 'name' => 'cfg_PresenceVar', 'caption' => $presField ? AUTOMATText::t('Other presence source') : AUTOMATText::t('Presence variable'), 'width' => '520px', 'visible' => $presShow],
+                ['type' => 'Label', 'name' => 'cfg_PresenceVarHint', 'caption' => $presField ? AUTOMATText::t('Other presence source (takes priority over the automation; bool: true = someone at home)') : AUTOMATText::t('Presence variable (only needed without the automation "Combine presence"; bool: true = someone at home)'), 'visible' => $presShow],
+                ['type' => 'CheckBox', 'name' => 'cfg_PresenceInvert', 'caption' => AUTOMATText::t('Variable inverted'), 'visible' => $presShow],
+                ['type' => 'Label', 'name' => 'cfg_PresenceInvertHint', 'caption' => AUTOMATText::t('Variable is inverted (true = nobody there, e.g. "Away")'), 'visible' => $presShow],
                 ['type' => 'Label', 'caption' => AUTOMATText::t('ℹ️ On "nobody there", "Away" is set automatically, on coming home the time-of-day mode again. Only the user sets and ends "Holiday".')],
             ],
         ];
@@ -4646,9 +4664,11 @@ class Automat extends IPSModule
                 ['type' => 'Label', 'caption' => count($who) > 0
                     ? AUTOMATText::t('🔔 %s. Switch on/off and choose channels per automation in the dialog (✏️).', implode(' · ', $who))
                     : AUTOMATText::t('ℹ️ No automation sends notifications. Watchdogs, "Appliance finished" and "Combine presence" can notify — tick "Notify" in the dialog (✏️).')],
-                ['type' => 'CheckBox', 'name' => 'cfg_NotifyFaults', 'caption' => AUTOMATText::t('Also report faults (a device could not be switched) — via the default channels')],
+                ['type' => 'CheckBox', 'name' => 'cfg_NotifyFaults', 'caption' => AUTOMATText::t('Also report faults')],
+                ['type' => 'Label', 'name' => 'cfg_NotifyFaultsHint', 'caption' => AUTOMATText::t('Also report faults (a device could not be switched) — via the default channels')],
                 ['type' => 'Label', 'caption' => AUTOMATText::t('— Quiet hours —'), 'bold' => true],
-                ['type' => 'CheckBox', 'name' => 'cfg_QuietEnabled', 'caption' => AUTOMATText::t('Quiet hours: channels with "Respect quiet hours" do not notify at night (the notification is sent afterwards)')],
+                ['type' => 'CheckBox', 'name' => 'cfg_QuietEnabled', 'caption' => AUTOMATText::t('Quiet hours')],
+                ['type' => 'Label', 'name' => 'cfg_QuietEnabledHint', 'caption' => AUTOMATText::t('Quiet hours: channels with "Respect quiet hours" do not notify at night (the notification is sent afterwards)')],
                 ['type' => 'RowLayout', 'items' => [
                     ['type' => 'NumberSpinner', 'name' => 'cfg_QuietFrom', 'caption' => AUTOMATText::t('Quiet hours from'), 'suffix' => AUTOMATText::t(" o'clock"), 'minimum' => 0, 'maximum' => 23],
                     ['type' => 'NumberSpinner', 'name' => 'cfg_QuietTo', 'caption' => AUTOMATText::t('to'), 'suffix' => AUTOMATText::t(" o'clock"), 'minimum' => 0, 'maximum' => 23],
