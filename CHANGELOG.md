@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0 (Build 71) — 02.12.2026
+
+- Einrichtungsassistent ab Symcon 9.1 (Dietmar 02.12.2026: „eine Assi-Seite je schaltbarem Ereignis“ → eine Seite je Art; Mindestversion bleibt 9.0): PopupAlert `Wizard` mit Seiten „Arten“ (WK_<Art>, vorab angehakt bei Vorschlägen) → je Art `k_<Art>` (40 feste Plätze WP_<Art>_<i>, leerer Automatismus WE_<Art>, Einstellungen WS_<Art>_<Feld> aus `AUTOMATKatalog::WIZ_FIELDS`) → „Zusammenfassung“. Entwurf im Attribut `WizardDraft`; der Assistent schreibt NIE die Liste (SUITE.md Regel 3), sondern zeigt nach „OK“ den Knopf „➕ … aus dem Assistenten in die Liste“, der über `insertRows()` die OFFENE Liste füllt (derselbe Weg wie „Entdecken → Übernehmen“, am 02.12.2026 an Testinstanz #38186 gespeichert). nextPage nur aus eigenen Häkchen bzw. dem Entwurf der Seite „Arten“; onUndo setzt einfache Felder zurück. Neue, leere Instanz: öffnet einmal von selbst (`WizardAutoShown`). Ab 9.1 startet „Entdecken“ zugeklappt.
+- Angelegtes wird nicht mehr vorgeschlagen (Dietmar 02.12.2026): `AUTOMATErkennung::uncovered()` — erledigt bei gleicher Variable und Art, hausweite Arten (`HOUSE_WIDE`) schon bei einem vorhandenen Automatismus dieser Art, Gerätetitel (Wächter, Gerät fertig, Dämmerung) bei gleichem Raum+Titel; gleichnamige Vorschläge nur einmal (live: „Essen Terrassentür“ bis zu 4×, „Melder zurücksetzen“ trotz vorhandenem). Zeilen anderer Automat-Instanzen zählen mit (`allRows()`, nur lesend).
+- Prüfstand 827 (Blöcke V, W).
+
 ## 0.3.1 (Build 70) — 02.12.2026
 
 - Rollladen „keine Rückmeldung“ (live 25.11.2026: Z-Wave-Jalousien fuhren um 08:12/08:14, meldeten aber keine Stellung, RequestAction mit Fehler; Nachkontrolle meldete „hat auch auf den zweiten Befehl nicht reagiert“, der Zustand zeigte trotzdem „⬆️ Offen“): `st['nores']` nach der zweiten erfolglosen Nachkontrolle, Zustand „⚠️ Keine Rückmeldung von … seit HH:MM (Stellung unbestätigt) · …“, bis die Stellung stimmt oder ein neuer Befehl kommt.

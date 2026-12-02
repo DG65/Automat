@@ -3,7 +3,7 @@
 # Automat
 
 [![Symcon](https://img.shields.io/badge/Symcon-PHPModul-blue.svg)](https://www.symcon.de/service/dokumentation/entwicklerbereich/sdk-tools/sdk-php/)
-[![Module Version](https://img.shields.io/badge/Module%20Version-0.3.1-blue.svg)](https://github.com/DG65/Automat)
+[![Module Version](https://img.shields.io/badge/Module%20Version-0.4.0-blue.svg)](https://github.com/DG65/Automat)
 [![Symcon Version](https://img.shields.io/badge/Symcon%20Version-9.0%2B-blue.svg)](https://www.symcon.de/en/service/documentation/installation/)
 [![License](https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-green.svg)](LICENSE)
 [![Check Style](https://github.com/DG65/Automat/actions/workflows/check-style.yml/badge.svg)](https://github.com/DG65/Automat/actions/workflows/check-style.yml)
@@ -20,7 +20,7 @@ motion light, dusk switching, window open → heating down, "door open too long"
 and reason per automation, a log, a tile — and **Discover** suggests from your existing
 devices what is worth automating.
 
-> **As of 0.3.1 (beta in the Module Store, 797 checks):** motion light, window open, watchdog, presence, central off,
+> **As of 0.4.0 (beta in the Module Store, 827 checks):** motion light, window open, watchdog, presence, central off,
 > shutters and house mode run in my own installation; the other automations are tested on the test bench.
 > Feedback is welcome in the [forum thread](https://community.symcon.de/t/beta-modul-dg65-toolkit-automat-alle-standard-automatismen-in-einer-instanz/144647) (German forum, English posts are fine).
 
@@ -101,6 +101,22 @@ Name recognition is tuned to German device names; profiles and presentations wor
 Suggestions are shown in a sortable list (ordered by room or function). Ticked suggestions only land in the list after "Add ticked to the list" and only work after
 "Apply changes". Unsuitable suggestions can be hidden.
 
+What is already set up is no longer suggested — also when it is in another Automat instance. If the search finds the same
+door several times (several instances with the same name), it appears only once. House-wide kinds (presence, central off,
+water/smoke detectors, leaving check, heating by house mode, reset sensors) are only suggested as long as there is no
+automation of that kind yet; new devices are added there with ✏️.
+
+## Setup assistant (from Symcon 9.1)
+
+"🧭 Setup assistant" goes through the kinds page by page: first the choice of kinds to look at (kinds with suggestions are
+ticked in advance), then **one page per kind** with the suggestions from your devices to tick and the two or three most
+important settings (e.g. follow-up time and brightness for the motion light). Kinds without matching devices can still be
+created as an empty automation. In a new, empty instance it opens once by itself.
+
+The assistant creates nothing and switches nothing. After "OK" the form shows the button "➕ Add … automations from the
+assistant to the list"; only this button adds them to the list, and they only work after "Apply changes". Symcon 9.0 has no
+assistant; "Discover" and "Catalog" work as before.
+
 ## Sensors of different systems
 
 Automat does not look at the radio system but at the behaviour of the sensor variable — usually there is nothing to configure:
@@ -118,7 +134,7 @@ If lost reports pile up for one sensor, check reception, battery or location (wi
 
 1. Install "DG65-Toolkit Automat" from the Module Store (or: Module Control → Add → `https://github.com/DG65/Automat`).
 2. Create the instance "DG65-Toolkit Automat" (one instance for the whole house is enough; several are possible).
-3. "Discover" → check suggestions → add them, or create them yourself in the "Catalog" or with "+" on the list.
+3. From Symcon 9.1 "🧭 Setup assistant", otherwise "Discover" → check suggestions → add them, or create them yourself in the "Catalog" or with "+" on the list.
 4. Click "Apply changes" at the bottom.
 5. Optional: place the tile "Automat" in the tile visualization (compact overview with search,
    filter Running/Conspicuous/Locked, groups by room or function, sorting; locks, permanent light,

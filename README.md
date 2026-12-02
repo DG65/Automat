@@ -1,7 +1,7 @@
 # Automat
 
 [![Symcon](https://img.shields.io/badge/Symcon-PHPModul-blue.svg)](https://www.symcon.de/service/dokumentation/entwicklerbereich/sdk-tools/sdk-php/)
-[![Modul Version](https://img.shields.io/badge/Modul%20Version-0.3.1-blue.svg)](https://github.com/DG65/Automat)
+[![Modul Version](https://img.shields.io/badge/Modul%20Version-0.4.0-blue.svg)](https://github.com/DG65/Automat)
 [![Symcon Version](https://img.shields.io/badge/Symcon%20Version-9.0%2B-blue.svg)](https://www.symcon.de/de/service/dokumentation/installation/)
 [![License](https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-green.svg)](LICENSE)
 [![Check Style](https://github.com/DG65/Automat/actions/workflows/check-style.yml/badge.svg)](https://github.com/DG65/Automat/actions/workflows/check-style.yml)
@@ -17,7 +17,7 @@ Bewegungslicht, Dämmerungsschaltung, Fenster offen → Heizung runter, „Tür 
 und Grund je Automatismus, ein Protokoll, eine Kachel — und **Entdecken** schlägt aus den vorhandenen
 Geräten vor, was sich lohnt.
 
-> **Stand 0.3.1 (Beta im Module Store, 797 Prüfungen, Deutsch und Englisch):** Bewegungslicht, Fenster offen, Wächter, Anwesenheit, Zentral-Aus,
+> **Stand 0.4.0 (Beta im Module Store, 827 Prüfungen, Deutsch und Englisch):** Bewegungslicht, Fenster offen, Wächter, Anwesenheit, Zentral-Aus,
 > Rollläden und Hausmodus laufen an meiner Anlage; die übrigen Automatismen sind am Prüfstand (rund 500
 > Prüfungen) getestet. Rückmeldungen gerne im [Forum-Thread](https://community.symcon.de/t/beta-modul-dg65-toolkit-automat-alle-standard-automatismen-in-einer-instanz/144647).
 
@@ -92,8 +92,24 @@ gruppiert: aus dem **DG65-Toolkit Raumstruktur**, falls installiert, sonst aus d
 („Licht Flur" + „Flur Bewegungsmelder" = Flur). Daraus entstehen Vorschläge wie „Bewegungslicht Flur",
 „Fenster offen → Heizung runter Bad" oder „Waschmaschine fertig melden".
 
-Vorschläge stehen in einer sortierbaren Liste (nach Raum oder Funktion geordnet). Angehakte Vorschläge landen erst nach „Angehakte in die Liste übernehmen" in der Liste und arbeitet erst nach
+Vorschläge stehen in einer sortierbaren Liste (nach Raum oder Funktion geordnet). Angehakte Vorschläge landen erst nach „Angehakte in die Liste übernehmen" in der Liste und arbeiten erst nach
 „Übernehmen". Unpassende Vorschläge lassen sich ausblenden.
+
+Was schon angelegt ist, wird nicht mehr vorgeschlagen — auch nicht, wenn es in einer anderen Automat-Instanz steht.
+Findet die Suche dieselbe Tür mehrfach (mehrere Instanzen mit gleichem Namen), erscheint sie nur einmal. Hausweite
+Arten (Anwesenheit, Zentral-Aus, Wasser-/Rauchmelder, Gehen-Check, Heizung nach Hausmodus, Melder zurücksetzen)
+werden nur vorgeschlagen, solange es noch keinen Automatismus dieser Art gibt; neue Geräte trägt man dort mit ✏️ ein.
+
+## Einrichtungsassistent (ab Symcon 9.1)
+
+„🧭 Einrichtungsassistent" führt Seite für Seite durch die Arten: zuerst die Auswahl, welche Arten man ansehen will
+(Arten mit Vorschlägen sind vorab angehakt), dann **eine Seite je Art** mit den Vorschlägen aus den eigenen Geräten zum
+Abhaken und den zwei, drei wichtigsten Einstellungen (z. B. Nachlauf und Helligkeit beim Bewegungslicht). Arten ohne
+passende Geräte lassen sich trotzdem als leerer Automatismus anlegen. Bei einer neuen, leeren Instanz öffnet er sich einmal von selbst.
+
+Der Assistent legt nichts an und schaltet nichts. Nach „OK" erscheint im Formular der Knopf „➕ … Automatismen aus dem
+Assistenten in die Liste"; erst er trägt sie in die Liste ein, gearbeitet wird erst nach „Änderungen übernehmen". Unter
+Symcon 9.0 gibt es den Assistenten nicht, „Entdecken" und „Katalog" funktionieren wie bisher.
 
 ## Melder unterschiedlicher Systeme
 
@@ -112,7 +128,7 @@ Häufen sich verlorene Meldungen bei einem Melder, lohnt ein Blick auf Empfang, 
 
 1. Modulverwaltung → Hinzufügen → `https://github.com/DG65/Automat`
 2. Instanz „DG65-Toolkit Automat" anlegen (eine Instanz für das ganze Haus genügt; mehrere sind möglich).
-3. „Entdecken" → Vorschläge prüfen → übernehmen, oder im „Katalog" bzw. mit „+" an der Liste selbst anlegen.
+3. Ab Symcon 9.1 „🧭 Einrichtungsassistent", sonst „Entdecken" → Vorschläge prüfen → übernehmen, oder im „Katalog" bzw. mit „+" an der Liste selbst anlegen.
 4. Unten „Übernehmen".
 5. Optional: Kachel „Automat" in der Kachel-Visualisierung platzieren (kompakte Übersicht mit Suche,
    Filter Läuft/Auffällig/Gesperrt, Gruppen nach Raum oder Funktion, Sortierung; Sperren, Dauerlicht,

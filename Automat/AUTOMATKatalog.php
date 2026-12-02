@@ -168,6 +168,30 @@ class AUTOMATKatalog
             'needs' => ['motion'],
         ],
     ];
+    /** Einrichtungsassistent: je Art die zwei, drei wichtigsten Einstellungen (nur Zahl und Schalter). */
+    public const WIZ_FIELDS = [
+        'zeitlicht'   => ['zl_dauer', 'zl_vorwarn'],
+        'bewegung'    => ['bl_nachlauf', 'bl_luxschwelle', 'bl_handpause'],
+        'daemmerung'  => ['dz_luxschwelle', 'dz_zufall'],
+        'fenster'     => ['fo_verz', 'fo_absenk'],
+        'waechter'    => ['wa_dauer', 'wa_push'],
+        'fertig'      => ['gf_nach', 'gf_push'],
+        'anwesenheit' => ['an_weg'],
+        'gehen'       => ['gc_aus', 'gc_push'],
+        'klingel'     => ['kl_dauer', 'kl_push'],
+        'sommer'      => ['sl_diff', 'sl_push'],
+        'ausfall'     => ['af_dauer', 'af_push'],
+        'zeitschalt'  => ['zs_zufall'],
+        'alarm'       => ['al_push', 'al_wdh'],
+        'rollladen'   => ['rl_upoff', 'rl_downoff', 'rl_push'],
+        'standby'     => ['sb_schwelle', 'sb_dauer'],
+        'lueften'     => ['lf_hoch', 'lf_push'],
+        'heizung'     => ['hz_abw', 'hz_url'],
+        'taster'      => [],
+        'wecklicht'   => ['wl_dauer'],
+        'szene'       => ['sz_verz'],
+        'ruecksetzen' => ['mr_halt'],
+    ];
     public const SZ_ACTIONS = [0 => 'switch off', 1 => 'switch on', 2 => 'set to a value'];
     public const TG_ACTIONS = [0 => 'nothing', 1 => 'toggle (on ↔ off)', 2 => 'switch on', 3 => 'switch off', 4 => 'set to a value', 5 => 'set house mode (value 0 Day … 4 Holiday)'];
     public const RL_UP = [0 => 'at a set time', 1 => 'at sunrise (± offset)', 2 => 'when the house mode changes to "Day"'];

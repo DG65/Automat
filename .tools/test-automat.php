@@ -72,6 +72,7 @@ function mkvar(int $id, int $type, $value, string $name, int $parent, bool $acti
     $GLOBALS['OBJ'][$id] = ['kind' => 2, 'name' => $name, 'parent' => $parent, 'ident' => $ident, 'hidden' => false, 'type' => $type, 'value' => $value, 'action' => $action, 'profile' => $profile, 'pres' => $pres];
 }
 function IPS_GetKernelRunlevel(): int { return KR_READY; }
+function IPS_GetKernelVersion(): string { return $GLOBALS['KERNEL'] ?? '9.0'; }
 function IPS_SetProperty(int $id, string $n, $v): bool { $GLOBALS['INSTANCES'][$id]->props[$n] = $v; return true; }
 function IPS_ApplyChanges(int $id): bool { $GLOBALS['INSTANCES'][$id]->ApplyChanges(); return true; }
 // Sperren wie Symcon; der Prüfstand merkt sich, ob je verschachtelt gesperrt wurde (wäre live eine Selbstblockade)
@@ -3310,6 +3311,203 @@ foreach ((new ReflectionClass('Automat'))->getMethods(ReflectionMethod::IS_PUBLI
 check('Öffentliche Methoden ohne Standardwerte, nur skalare Typen', count($bad) === 0, implode(', ', $bad));
 $warn = array_filter($GLOBALS['WARN'], fn($w) => strpos($w, 'Ident nicht gefunden') === false);
 check('Keine PHP-Warnungen im ganzen Lauf', count($warn) === 0, implode(' | ', array_slice($warn, 0, 5)));
+
+heading('V. Angelegtes wird nicht mehr vorgeschlagen (0.4.0)');
+$vS = function (string $type, string $room, string $title, array $row) { return ['key' => $type . ':' . json_encode($row), 'type' => $type, 'room' => $room, 'title' => $title, 'row' => $row, 'why' => '']; };
+$vW1 = $vS('waechter', 'Essen', 'Essen Terrassentür: melden', ['Type' => 'waechter', 'wa_var' => 501]);
+$vW2 = $vS('waechter', 'Essen', 'Essen Terrassentür: melden', ['Type' => 'waechter', 'wa_var' => 502]);
+$vW3 = $vS('waechter', 'Essen', 'Essen Terrassentür: melden', ['Type' => 'waechter', 'wa_var' => 503]);
+check('Gleichnamige Tür mehrfach gefunden: nur EIN Vorschlag', count(AUTOMATErkennung::uncovered([$vW1, $vW2, $vW3], [])) === 1);
+check('Eine davon ist schon angelegt: kein Vorschlag mehr für diese Tür',
+    count(AUTOMATErkennung::uncovered([$vW1, $vW2, $vW3], [['Type' => 'waechter', 'wa_var' => 502]])) === 0);
+check('Gleiche Variable, andere Art: bleibt ein Vorschlag',
+    count(AUTOMATErkennung::uncovered([$vW1], [['Type' => 'fertig', 'gf_var' => 501]])) === 1);
+$vMr = $vS('ruecksetzen', '', 'Melder zurücksetzen', ['Type' => 'ruecksetzen', 'mr_mel1' => 777]);
+check('Hausweite Art (Melder zurücksetzen) schon vorhanden: kein zweiter Vorschlag, auch mit neuem Melder',
+    count(AUTOMATErkennung::uncovered([$vMr], [['Type' => 'ruecksetzen', 'mr_mel1' => 701]])) === 0);
+check('… ohne vorhandenen Automatismus dieser Art: Vorschlag bleibt', count(AUTOMATErkennung::uncovered([$vMr], [])) === 1);
+$vT1 = $vS('taster', '', 'Taster-Zuordnung', ['Type' => 'taster', 'tg_in' => 801]);
+$vT2 = $vS('taster', '', 'Taster-Zuordnung', ['Type' => 'taster', 'tg_in' => 802]);
+check('Gleich betitelte Taster (verschiedene Geräte): beide bleiben', count(AUTOMATErkennung::uncovered([$vT1, $vT2], [])) === 2);
+check('… einer davon angelegt: nur der andere bleibt', count(AUTOMATErkennung::uncovered([$vT1, $vT2], [['Type' => 'taster', 'tg_in' => 801]])) === 1);
+// Andere Automat-Instanz: deren Zeilen zählen mit
+$vFl = array_values(array_filter(json_decode($m->attrs['Suggestions'], true) ?: [], fn($x) => $x['type'] !== 'szene'));
+if ($vFl !== []) {
+    $vPick = $vFl[0];
+    $vBefore = count((new ReflectionMethod($m, 'suggestions'))->invoke($m));
+    mkinst(12399, 'Automat Test');
+    $GLOBALS['MODULES']['{A92CA7FD-B746-45C4-902B-3CBAE1F3FA27}'][] = 12399;
+    $GLOBALS['CONF_PROP'][12399]['Automations'] = json_encode([$vPick['row'] + ['Type' => $vPick['type']]]);
+    $vAfter = (new ReflectionMethod($m, 'suggestions'))->invoke($m);
+    check('Automatismus in einer ANDEREN Automat-Instanz: Vorschlag verschwindet hier',
+        count($vAfter) < $vBefore && count(array_filter($vAfter, fn($x) => $x['key'] === $vPick['key'])) === 0);
+    $GLOBALS['MODULES']['{A92CA7FD-B746-45C4-902B-3CBAE1F3FA27}'] = [12345];
+    unset($GLOBALS['CONF_PROP'][12399]);
+} else {
+    check('Vorschläge für den Instanz-Test vorhanden', false);
+}
+
+heading('W. Einrichtungsassistent (ab Symcon 9.1, 0.4.0)');
+function wzFind(array $els, string $name): ?array
+{
+    foreach ($els as $e) {
+        if (!is_array($e)) {
+            continue;
+        }
+        if (($e['name'] ?? '') === $name) {
+            return $e;
+        }
+        foreach (['items', 'elements'] as $k) {
+            if (isset($e[$k]) && is_array($e[$k]) && ($f = wzFind($e[$k], $name)) !== null) {
+                return $f;
+            }
+        }
+    }
+    return null;
+}
+function wzNames(array $els): array
+{
+    $n = [];
+    foreach ($els as $e) {
+        if (isset($e['name'])) {
+            $n[] = $e['name'];
+        }
+        if (isset($e['items']) && is_array($e['items'])) {
+            $n = array_merge($n, wzNames($e['items']));
+        }
+    }
+    return $n;
+}
+/** Aufrufe AUTOMAT_X($id, …) in einem Seitenskript: [Funktion, Argumentzahl]. */
+function wzCalls(string $code): array
+{
+    $out = [];
+    if (!preg_match_all('/AUTOMAT_(\w+)\(/', $code, $mm, PREG_OFFSET_CAPTURE)) {
+        return $out;
+    }
+    foreach ($mm[1] as $hit) {
+        $i = $hit[1] + strlen($hit[0]) + 1;
+        $depth = 0;
+        $args = 1;
+        $q = '';
+        for (; $i < strlen($code); $i++) {
+            $c = $code[$i];
+            if ($q !== '') {
+                if ($c === '\\') { $i++; continue; }
+                if ($c === $q) { $q = ''; }
+                continue;
+            }
+            if ($c === '"' || $c === "'") { $q = $c; continue; }
+            if ($c === '(' || $c === '[') { $depth++; }
+            if ($c === ']') { $depth--; }
+            if ($c === ')') { if ($depth === 0) { break; } $depth--; }
+            if ($c === ',' && $depth === 0) { $args++; }
+        }
+        $out[] = [$hit[0], $args];
+    }
+    return $out;
+}
+$GLOBALS['KERNEL'] = '9.0';
+$wf = json_decode($m->GetConfigurationForm(), true);
+check('Symcon 9.0: kein Assistent, kein Knopf (Mindestversion bleibt 9.0)', wzFind($wf['elements'], 'Wizard') === null && strpos(json_encode($wf), 'UIWizardOpen') === false);
+$GLOBALS['KERNEL'] = '9.1';
+$m->attrs['WizardAutoShown'] = false;
+$wf = json_decode($m->GetConfigurationForm(), true);
+$wz = wzFind($wf['elements'], 'Wizard');
+check('Symcon 9.1: Assistent als PopupAlert vorhanden', is_array($wz) && $wz['type'] === 'PopupAlert');
+check('… öffnet sich NICHT von selbst, wenn schon Automatismen da sind', is_array($wz) && $wz['visible'] === false);
+check('… Knopf „🧭 Einrichtungsassistent“ im Formular', strpos(json_encode($wf, JSON_UNESCAPED_UNICODE), 'AUTOMAT_UIWizardOpen($id);') !== false);
+$wPages = array_column($wz['popup']['pages'] ?? [], null, 'name');
+check('Seiten: Arten + eine je Art + Zusammenfassung', isset($wPages['start'], $wPages['summary']) && count($wPages) === count(AUTOMATKatalog::TYPES) + 2
+    && count(array_filter(array_keys(AUTOMATKatalog::TYPES), fn($t) => isset($wPages['k_' . $t]))) === count(AUTOMATKatalog::TYPES));
+// Regel 6/7: Skripte nutzen nur Felder der eigenen Seite; jede Funktion existiert mit genau dieser Parameterzahl
+$m->UIWizardOpen();
+$wBad = [];
+foreach ($wPages as $pn => $pg) {
+    $items = $pn === 'start' ? $m->UIWizardItems('start') : ($pn === 'summary' ? $m->UIWizardItems('summary') : $m->UIWizardItems(substr($pn, 2)));
+    $names = wzNames($items);
+    foreach (['onConfirm', 'nextPage', 'onUndo', 'validate', 'items'] as $k) {
+        if (!isset($pg[$k]) || !is_string($pg[$k])) {
+            continue;
+        }
+        preg_match_all('/\$([A-Za-z_]\w*)/', $pg[$k], $vm);
+        foreach (array_unique($vm[1]) as $v) {
+            if ($v !== 'id' && !in_array($v, $names, true)) {
+                $wBad[] = "$pn.$k: \$$v fehlt auf der Seite";
+            }
+        }
+        foreach (wzCalls($pg[$k]) as [$fn, $argc]) {
+            if (!method_exists($m, $fn)) {
+                $wBad[] = "$pn.$k: $fn existiert nicht";
+            } elseif ((new ReflectionMethod($m, $fn))->getNumberOfParameters() + 1 !== $argc) {
+                $wBad[] = "$pn.$k: $fn mit $argc Argumenten";
+            }
+        }
+    }
+}
+check('Seitenskripte: nur eigene Felder, Funktionen mit passender Parameterzahl (SUITE Regel 6/7)', $wBad === [], implode(' | ', array_slice($wBad, 0, 5)));
+$wKinds = $wPages['start']['onConfirm'] ?? '';
+check('Seite „Arten“: Folgeseite aus den eigenen Häkchen', strpos($wPages['start']['nextPage'] ?? '', 'WK_bewegung') !== false);
+// Ablauf
+$wSugg = (new ReflectionMethod($m, 'wizardSuggestionsOf'))->invoke($m, 'fertig');
+$wStart = $m->UIWizardItems('start');
+$wCb = array_values(array_filter($wStart, fn($e) => ($e['name'] ?? '') === 'WK_fertig'));
+check('Arten: Art mit Vorschlägen ist vorab angehakt', $wSugg !== [] && $wCb !== [] && $wCb[0]['value'] === true);
+$wKind = array_fill_keys(array_map(fn($t) => 'WK_' . $t, array_keys(AUTOMATKatalog::TYPES)), false);
+$wKind['WK_fertig'] = true;
+$wKind['WK_zeitschalt'] = true;
+check('Weiter von „Arten“ → erste angehakte Art', $m->UIWizardNext('start', json_encode($wKind)) === 'k_fertig');
+$m->UIWizardStore('start', json_encode($wKind));
+$wItems = $m->UIWizardItems('fertig');
+$wSlots = array_values(array_filter($wItems, fn($e) => strpos((string)($e['name'] ?? ''), 'WP_fertig_') === 0));
+check('Art-Seite: feste Zahl an Plätzen, sichtbar nur so viele wie Vorschläge', count($wSlots) === 40 && count(array_filter($wSlots, fn($e) => $e['visible'])) === min(40, count($wSugg)));
+check('… mit den wichtigsten Einstellungen (Nachlauf, Meldung)', wzFind($wItems, 'WS_fertig_gf_nach') !== null && wzFind($wItems, 'WS_fertig_gf_push') !== null);
+$wVals = ['WE_fertig' => false, 'WS_fertig_gf_nach' => 7, 'WS_fertig_gf_push' => false];
+for ($i = 0; $i < 40; $i++) {
+    $wVals['WP_fertig_' . $i] = $i === 0;
+}
+$m->UIWizardStore('fertig', json_encode($wVals));
+check('Weiter von einer Art → nächste angehakte Art (aus dem Entwurf von „Arten“)', $m->UIWizardNext('fertig', '{}') === 'k_zeitschalt');
+$wItemsZ = $m->UIWizardItems('zeitschalt');
+$wZv = array_fill_keys(wzNames($wItemsZ), false);
+$wZv['WE_zeitschalt'] = true;
+$wZv['WS_zeitschalt_zs_zufall'] = 0;
+$m->UIWizardStore('zeitschalt', json_encode(array_intersect_key($wZv, array_flip(array_filter(array_keys($wZv), fn($k) => strpos($k, 'W') === 0)))));
+check('Letzte Art → Zusammenfassung', $m->UIWizardNext('zeitschalt', '{}') === 'summary');
+$wSum = json_encode($m->UIWizardItems('summary'), JSON_UNESCAPED_UNICODE);
+check('Zusammenfassung nennt 2 vorbereitete Automatismen', strpos($wSum, 'Diese 2 Automatismen sind vorbereitet') !== false, $wSum);
+$m->fieldUpdates = [];
+$wFin = $m->UIWizardFinish();
+check('OK: Knopf im Formular wird sichtbar, Liste bleibt unberührt (Regel 3)',
+    in_array(['WizardApplyBtn', 'visible', true], $m->fieldUpdates, true) && count(array_filter($m->fieldUpdates, fn($u) => $u[0] === 'Automations')) === 0, $wFin);
+$wForm = json_decode($m->GetConfigurationForm(), true);
+$wBtn = wzFind($wForm['elements'], 'WizardApplyBtn');
+check('… auch nach Neuladen des Formulars sichtbar', is_array($wBtn) && $wBtn['visible'] === true && strpos($wBtn['caption'], '2 Automatismen') !== false);
+$m->fieldUpdates = [];
+$wOpen = json_decode($m->ReadPropertyString('Automations'), true);
+$wRes = $m->UIWizardApply(json_encode($wOpen));
+$wNew = null;
+foreach ($m->fieldUpdates as $u) {
+    if ($u[0] === 'Automations' && $u[1] === 'values') {
+        $wNew = json_decode($u[2], true);
+    }
+}
+$wAdded = is_array($wNew) ? array_slice($wNew, count($wOpen)) : [];
+check('Knopf fügt beide in die offene Liste ein (wie Entdecken → Übernehmen)', count($wAdded) === 2, $wRes);
+$wF = array_values(array_filter($wAdded, fn($r) => $r['Type'] === 'fertig'));
+check('… Einstellung aus dem Assistenten übernommen (Nachlauf 7, keine Meldung)', $wF !== [] && (int)$wF[0]['gf_nach'] === 7 && $wF[0]['gf_push'] === false);
+check('… leere Zeitschaltuhr angelegt', count(array_filter($wAdded, fn($r) => $r['Type'] === 'zeitschalt')) === 1);
+check('… Entwurf danach leer, Knopf weg', $m->attrs['WizardDraft'] === '[]' && in_array(['WizardApplyBtn', 'visible', false], $m->fieldUpdates, true));
+check('Zweiter Klick: nichts mehr vorbereitet', strpos($m->UIWizardApply(json_encode($wOpen)), 'nichts') !== false);
+// Neue, leere Instanz: Assistent öffnet sich EINMAL von selbst
+$wE = new Automat(12346);
+mkinst(12346, 'Automat leer');
+$wE->Create();
+$wE->ApplyChanges();
+$wE1 = wzFind(json_decode($wE->GetConfigurationForm(), true)['elements'], 'Wizard');
+$wE2 = wzFind(json_decode($wE->GetConfigurationForm(), true)['elements'], 'Wizard');
+check('Leere Instanz: öffnet sich beim ersten Öffnen von selbst, danach nicht mehr', ($wE1['visible'] ?? null) === true && ($wE2['visible'] ?? null) === false);
+$GLOBALS['KERNEL'] = '9.0';
 
 require __DIR__ . '/test-englisch.inc.php';
 

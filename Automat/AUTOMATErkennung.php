@@ -740,7 +740,78 @@ class AUTOMATErkennung
                 $add('waechter', (string)($it['room'] ?? ''), AUTOMATText::t('%s: notify when open for too long', $label), $row, AUTOMATText::t('Door/gate contact detected — notification after 15 min open'), [$it['vid']]);
             }
         }
-        return array_values($out);
+        return self::uncovered(array_values($out), $existing);
+    }
+
+    /** Arten, die EIN Automatismus fürs ganze Haus abdeckt: gibt es schon einen, wird keiner mehr vorgeschlagen (neue Geräte trägt man dort ein). */
+    public const HOUSE_WIDE = ['anwesenheit', 'szene', 'alarm', 'gehen', 'ruecksetzen', 'heizung'];
+    /** Arten, deren Vorschlagstitel das Gerät nennt: gleicher Titel im selben Raum = dasselbe Gerät (mehrere Instanzen mit gleichem Namen). */
+    private const TITLE_NAMES_DEVICE = ['waechter', 'fertig', 'daemmerung'];
+
+    /**
+     * Vorschläge ohne das, was schon angelegt ist (Dietmar 02.12.2026: „Die angelegten Automatismen sollten auch nicht mehr
+     * als Vorschläge dargestellt werden können“). $existing = Zeilen dieser UND anderer Automat-Instanzen.
+     * Erledigt ist ein Vorschlag, wenn ein Automatismus derselben Art eine seiner Variablen nutzt, bei hausweiten Arten schon,
+     * wenn es einen Automatismus dieser Art gibt, und bei Gerätetiteln, wenn ein gleichnamiger Vorschlag erledigt ist.
+     * Gleichnamige Vorschläge für dasselbe Gerät erscheinen nur einmal.
+     */
+    public static function uncovered(array $suggestions, array $existing): array
+    {
+        $used = [];
+        $types = [];
+        foreach ($existing as $row) {
+            if (!is_array($row)) {
+                continue;
+            }
+            $t = (string)($row['Type'] ?? '');
+            $types[$t] = true;
+            foreach (AUTOMATKatalog::variables($row) as $list) {
+                foreach ($list as $vid) {
+                    $used[$t][$vid] = true;
+                }
+            }
+        }
+        $titleKey = function (array $s): string {
+            return in_array((string)$s['type'], self::TITLE_NAMES_DEVICE, true)
+                ? (string)$s['type'] . '|' . mb_strtolower(trim((string)($s['room'] ?? ''))) . '|' . mb_strtolower(trim((string)($s['title'] ?? '')))
+                : '';
+        };
+        $covered = [];
+        $coveredTitle = [];
+        foreach ($suggestions as $i => $s) {
+            $t = (string)($s['type'] ?? '');
+            $hit = in_array($t, self::HOUSE_WIDE, true) && isset($types[$t]);
+            if (!$hit) {
+                foreach (AUTOMATKatalog::variables((array)($s['row'] ?? [])) as $list) {
+                    foreach ($list as $vid) {
+                        if (isset($used[$t][$vid])) {
+                            $hit = true;
+                            break 2;
+                        }
+                    }
+                }
+            }
+            if ($hit) {
+                $covered[$i] = true;
+                $k = $titleKey($s);
+                if ($k !== '') {
+                    $coveredTitle[$k] = true;
+                }
+            }
+        }
+        $out = [];
+        $seen = [];
+        foreach ($suggestions as $i => $s) {
+            $k = $titleKey($s);
+            if (isset($covered[$i]) || ($k !== '' && (isset($coveredTitle[$k]) || isset($seen[$k])))) {
+                continue;
+            }
+            if ($k !== '') {
+                $seen[$k] = true;
+            }
+            $out[] = $s;
+        }
+        return $out;
     }
 
     /** Wie viele Geräte je Rolle gefunden wurden (für den Katalog). */

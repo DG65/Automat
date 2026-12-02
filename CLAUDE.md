@@ -15,7 +15,9 @@ Stolpersteine). Kickoff mit Recherche (Symcon-Ökosystem + 11 andere Systeme): `
 - Formular: Liste mit `loadValuesFromConfiguration:false` und eingespeisten Werten; Bearbeiten-Dialog als PHP-Code
   (`AUTOMAT_UIEditForm`), im Dialog NUR die eigene Art (ab 0.1.36 — alle 20 Arten zusammen ließen die Konsole beim Speichern hängen, weil Symcon jedes Dialogfeld in die Zeile schreibt); neue Zeilen über „+“ wählen erst die Art. „Übernehmen"-Buttons schreiben nur per
   `UpdateFormField` in die offene Liste (Store-Regel 1). Ob die Liste im `onClick` als `foreach`-fähige Zeilen
-  ankommt, ist NICHT live geprüft — `insertRow()` fällt sonst auf den gespeicherten Stand zurück und sagt das.
+  ankommt, ist live geprüft (02.12.2026, Testinstanz #38186, 0.3.1): zwei „Entdecken“-Vorschläge per
+  `UpdateFormField('Automations','values',…)` übernommen, „Änderungen übernehmen“ → beide Zeilen vollständig gespeichert
+  (anders als SUITE-Regel 3 bei Prognose/Verschattung). `insertRow()` fällt sonst auf den gespeicherten Stand zurück.
 - „Neu bis Version" erst ab der ersten veröffentlichten Version (`NEWS_VERSIONS` bleibt bis dahin leer).
 - Logging nur `$this->LogMessage`, nie `IPS_LogMessage`; Datum sichtbar TT.MM.JJJJ; keine `±86400`-Rechnung.
 - Vor jedem Commit: `php .tools/test-automat.php`, `php .tools/check-standalone.php`, `php -l`.
@@ -44,3 +46,7 @@ Stolpersteine). Kickoff mit Recherche (Symcon-Ökosystem + 11 andere Systeme): `
   (`ctx['shading']`, `st['held']`, Nachholen bis zum Schließen); `AUTOMAT_GetShutters` = Vertrag „shutters“ 1.1 (SUITE.md, ab 0.3.1 `lastCommand` aus `st['last']`; `st['nores']` = keine Rückmeldung).
   Eigene Variablen nur mit Darstellungen (`presMode/presSwitch/presPresence`), keine neuen Profile; Typ-Name über
   locale-bauen.php (`'Automat' => 'DG65-Toolkit Automat'`).
+- Ab 0.4.0: Einrichtungsassistent (`AUTOMATAssistent.php`, Trait, nur ab Symcon 9.1, Mindestversion 9.0) schreibt NIE die Liste:
+  Entwurf `WizardDraft` → Knopf `WizardApplyBtn` → `insertRows()` in die offene Liste. Seiten haben feste Feldnamen (40 Plätze
+  je Art), Prüfstand W prüft Regel 6/7 (nur eigene Felder, Parameterzahl). `AUTOMATErkennung::uncovered()` entscheidet, was
+  als angelegt gilt (auch Zeilen anderer Automat-Instanzen). Nicht live geprüft: der ganze Assistent in der Konsole.

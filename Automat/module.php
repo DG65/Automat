@@ -33,9 +33,12 @@ require_once __DIR__ . '/AUTOMATText.php';
 require_once __DIR__ . '/AUTOMATKatalog.php';
 require_once __DIR__ . '/AUTOMATLogik.php';
 require_once __DIR__ . '/AUTOMATErkennung.php';
+require_once __DIR__ . '/AUTOMATAssistent.php';
 
 class Automat extends IPSModule
 {
+    use AUTOMATAssistent;
+
     private const LIBRARY_GUID = '{D7A3CB8F-E43B-4307-AB64-BAD160C1823A}';
     private const MODULE_GUID  = '{A92CA7FD-B746-45C4-902B-3CBAE1F3FA27}';
 
@@ -94,6 +97,10 @@ class Automat extends IPSModule
     // (Toolkit-Präzedenzfall Batteriewächter) — bis dahin steht die Geschichte im CHANGELOG.
     // Neu bis Version: ab der ersten Store-Veröffentlichung (0.1.32, 14.10.2026) gepflegt.
     private const NEWS_VERSIONS = [
+        '0.4.0' => [
+            '🧭 New from Symcon 9.1: setup assistant — one page per kind of automation, tick the suggestions from your devices, set the most important values, done.',
+            '🔎 What is already set up (also in another Automat instance) is no longer suggested; the same door found several times appears only once.',
+        ],
         '0.3.1' => [
             '⚠️ Shutters: if a shutter does not report its position after the command (and the repeat), the state now says "No response" instead of "Open"/"Closed".',
         ],
@@ -332,6 +339,8 @@ class Automat extends IPSModule
         $this->RegisterAttributeBoolean('PurposeIntroGone', false);
         $this->RegisterAttributeString('SeenNews', '');
         $this->RegisterAttributeBoolean('ForumHintGone', false);
+        $this->RegisterAttributeString('WizardDraft', '{}');
+        $this->RegisterAttributeBoolean('WizardAutoShown', false);
 
         $this->RegisterTimer('Tick', 0, 'AUTOMAT_Tick($_IPS[\'TARGET\']);');
         $this->RegisterMessage(0, IPS_KERNELMESSAGE);
@@ -2078,7 +2087,7 @@ class Automat extends IPSModule
     {
         $this->confCache = null;
         $items = $this->collectItems();
-        $sugg = AUTOMATErkennung::suggest($items, $this->rows(), $this->dismissed(), $this->roomLabels, $this->habits($items));
+        $sugg = AUTOMATErkennung::suggest($items, $this->allRows(), $this->dismissed(), $this->roomLabels, $this->habits($items));
         foreach ($sugg as &$s) {
             $s['conflicts'] = self::conflictLines($this->conflicts($s['row'], ''));
         }
@@ -2218,25 +2227,26 @@ class Automat extends IPSModule
         if (!is_array($s)) {
             return [];
         }
-        // Vorschläge, die inzwischen angelegt wurden, nicht mehr anbieten.
-        $used = [];
-        foreach ($this->rows() as $row) {
-            foreach (AUTOMATKatalog::variables($row) as $list) {
-                foreach ($list as $vid) {
-                    $used[$row['Type']][$vid] = true;
+        // Vorschläge, die inzwischen angelegt wurden (hier oder in einer anderen Automat-Instanz), nicht mehr anbieten.
+        return AUTOMATErkennung::uncovered($s, $this->allRows());
+    }
+
+    /** Zeilen dieser Instanz plus die gespeicherten Zeilen aller anderen Automat-Instanzen (nur lesend). */
+    private function allRows(): array
+    {
+        $rows = $this->rows();
+        foreach (@IPS_GetInstanceListByModuleID(self::MODULE_GUID) ?: [] as $other) {
+            if ((int)$other === $this->InstanceID) {
+                continue;
+            }
+            $r = json_decode((string)@IPS_GetProperty((int)$other, 'Automations'), true);
+            foreach (is_array($r) ? $r : [] as $row) {
+                if (is_array($row) && isset($row['Type'])) {
+                    $rows[] = $row;
                 }
             }
         }
-        return array_values(array_filter($s, function ($x) use ($used) {
-            foreach (AUTOMATKatalog::variables($x['row']) as $list) {
-                foreach ($list as $vid) {
-                    if (isset($used[$x['type']][$vid])) {
-                        return false;
-                    }
-                }
-            }
-            return true;
-        }));
+        return $rows;
     }
 
     /** Vorschläge geordnet: 0 = Raum → Art → Titel, 1 = Art → Raum → Titel. */
@@ -4183,6 +4193,7 @@ class Automat extends IPSModule
             'type' => 'ExpansionPanel', 'expanded' => true, 'caption' => AUTOMATText::t('⚙️  Automations'),
             'items' => [
                 ['type' => 'Label', 'name' => 'Summary', 'caption' => $summary],
+                ...$this->wizardButtons(),
                 ['type' => 'Label', 'caption' => AUTOMATText::t('⚠️ The timer has not been running since %s — restart the Symcon service. Until then Automat only switches when a device reports.', date('d.m.Y H:i', $this->aInt('TimerStall'))), 'visible' => $this->aInt('TimerStall') > 0],
                 ['type' => 'Label', 'caption' => $this->relinkNote(), 'visible' => $this->relinkNote() !== ''],
                 ['type' => 'Select', 'name' => 'cfg_ListOrder', 'caption' => AUTOMATText::t('Order by'), 'width' => '320px', 'onChange' => 'AUTOMAT_UISetListOrder($id, $cfg_ListOrder);', 'options' => [
@@ -4249,6 +4260,7 @@ class Automat extends IPSModule
                     ['type' => 'PopupButton', 'caption' => AUTOMATText::t('How do I create an automation?'), 'width' => '420px', 'popup' => [
                         'caption' => AUTOMATText::t('How do I create an automation?'),
                         'items' => [
+                            ['type' => 'Label', 'caption' => AUTOMATText::t('0. Easiest with "🧭 Setup assistant": one page per kind, tick the suggestions, done.'), 'visible' => $this->wizardAvailable()],
                             ['type' => 'Label', 'caption' => AUTOMATText::t('1. Easiest via "🔎 Discover": tick suggestions, then "Add ticked to the list".')],
                             ['type' => 'Label', 'caption' => AUTOMATText::t('2. Or choose a type in the "📚 Catalog" and "Create empty automation".')],
                             ['type' => 'Label', 'caption' => AUTOMATText::t('3. Or "+" on the list: in the dialog choose the kind first, then devices and times.')],
@@ -4272,7 +4284,8 @@ class Automat extends IPSModule
         [$sgRooms, $sgTypes] = $this->suggestFilterOptions();
         $n = count($this->suggestions());
         return [
-            'type' => 'ExpansionPanel', 'expanded' => true, 'caption' => AUTOMATText::t('🔎  Discover — suggestions from your devices'),
+            // Ab 9.1 führt der Assistent durch die Vorschläge; „Entdecken“ startet dann zugeklappt (Aufbau-Einstellung gewinnt)
+            'type' => 'ExpansionPanel', 'expanded' => !$this->wizardAvailable(), 'caption' => AUTOMATText::t('🔎  Discover — suggestions from your devices'),
             'items' => [
                 ['type' => 'Button', 'caption' => AUTOMATText::t('🔎 Search for suggestions now'), 'onClick' => 'echo AUTOMAT_Discover($id);'],
                 ['type' => 'Label', 'name' => 'DiscoverHead', 'caption' => $this->discoverHeadLine()],
@@ -4822,7 +4835,7 @@ class Automat extends IPSModule
             $middle[] = $p;
         }
         $elements = array_values(array_filter(array_merge(
-            [$this->PurposeIntro(), $this->NewsBanner(), $this->DocPanel()],
+            [$this->WizardElement(), $this->PurposeIntro(), $this->NewsBanner(), $this->DocPanel()],
             $middle,
             [$this->LayoutPanel($layout, $panels), $this->ForumHint(), $this->LicenseHint()]
         )));
