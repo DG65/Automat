@@ -3510,9 +3510,43 @@ $wE2 = wzFind(json_decode($wE->GetConfigurationForm(), true)['elements'], 'Wizar
 check('Leere Instanz: öffnet sich beim ersten Öffnen von selbst, danach nicht mehr', ($wE1['visible'] ?? null) === true && ($wE2['visible'] ?? null) === false);
 $GLOBALS['KERNEL'] = '9.0';
 
+heading('Y. Statuszeilen der automatischen Verbindungen (SUITE.md, 0.4.2)');
+$yKeep = $m->props['Automations'];
+$yVsch = '{DAD1C0DF-D8EA-4839-8CAC-84C36A944F2D}';
+$yAir = '{2BB8B63A-9A5A-4704-8230-C18259F9F3E7}';
+$yLine = new ReflectionMethod('Automat', 'shadingStatusLine');
+$m->props['Automations'] = json_encode([$rlM]);
+$GLOBALS['VSCH'][1250] = ['contractType' => 'shading', 'contractVersion' => '1.1', 'devices' => [['positionID' => 1231, 'shading' => true], ['positionID' => 9999, 'shading' => false]]];
+$yL = $yLine->invoke($m);
+check('Verschattung erkannt: grüne 🔗-Zeile mit bekannten und beschatteten Behängen', strpos($yL, '✅ 🔗 NRG-Stack Verschattung #1250') === 0 && strpos($yL, '1 von 1 Behängen') !== false && strpos($yL, '1 gerade beschattet') !== false, $yL);
+$yF = json_decode($m->GetConfigurationForm(), true);
+$ySrc = wzFind($yF['elements'], 'ShadingSource');
+check('… steht im Bereich Hausmodus, grün', is_array($ySrc) && $ySrc['visible'] === true && $ySrc['color'] === 0x2E8B3D);
+$yDlg = json_decode($m->UIEditForm('arolm1', 'rollladen'), true);
+check('… und oben im Rollladen-Dialog', strpos((string)(wzFind($yDlg, 'rl_shadingInfo')['caption'] ?? ''), 'NRG-Stack Verschattung') !== false);
+$GLOBALS['VSCH'][1250] = ['devices' => []];
+check('Verschattung ohne Vertrag shading 1.1: ⚠️-Zeile, Rollläden laufen ohne sie', strpos($yLine->invoke($m), '⚠️ NRG-Stack Verschattung #1250 gefunden') === 0, $yLine->invoke($m));
+$yMods = $GLOBALS['MODULES'][$yVsch] ?? [];
+$GLOBALS['MODULES'][$yVsch] = [];
+check('Keine Verschattung, aber Rollladen-Automatismus: ℹ️ nicht installiert', strpos($yLine->invoke($m), 'ℹ️ NRG-Stack Verschattung nicht installiert') === 0);
+$m->props['Automations'] = json_encode([]);
+check('Keine Verschattung und kein Rollladen: keine Zeile', $yLine->invoke($m) === '');
+$GLOBALS['MODULES'][$yVsch] = $yMods;
+unset($GLOBALS['VSCH'][1250]);
+$yAirLine = new ReflectionMethod('Automat', 'airplayStatusLine');
+$yA = $yAirLine->invoke($m);
+check('AirPlay-Steuerung erkannt: grüne 🔗-Zeile mit Zahl und Namen der HomePods', strpos($yA, '✅ 🔗 DG65-Toolkit AirPlay-Steuerung gefunden') === 0 && strpos($yA, '"HomePod Küche"') !== false, $yA);
+$yAirMods = $GLOBALS['MODULES'][$yAir] ?? [];
+$GLOBALS['MODULES'][$yAir] = [];
+check('AirPlay ohne HomePod-Instanz: ⚠️-Zeile', strpos($yAirLine->invoke($m), '⚠️') === 0 && strpos($yAirLine->invoke($m), 'keine HomePod-Instanz') !== false);
+$GLOBALS['MODULES'][$yAir] = $yAirMods;
+$yAs = wzFind(json_decode($m->GetConfigurationForm(), true)['elements'], 'AirplaySource');
+check('… steht im Bereich Meldungen', is_array($yAs) && strpos($yAs['caption'], 'AirPlay-Steuerung') !== false);
+$m->props['Automations'] = $yKeep;
+
 heading('X. Formular-Optik: Beschriftung höchstens 40 Zeichen, Erklärung als <Feld>Hint (SUITE.md, 0.4.1)');
 $xInputs = ['NumberSpinner', 'CheckBox', 'Select', 'SelectVariable', 'ValidationTextBox', 'SelectTime', 'SelectScript', 'SelectInstance', 'SelectObject',
-    'PasswordTextBox', 'SelectColor', 'SelectDateTime', 'SelectLocation', 'HorizontalSlider', 'SelectFile', 'SelectMedia', 'SelectEvent', 'SelectCategory', 'SelectLink'];
+    'PasswordTextBox', 'SelectColor', 'SelectDateTime', 'SelectLocation', 'HorizontalSlider', 'SelectFile', 'SelectMedia', 'SelectEvent', 'SelectCategory', 'SelectLink', 'SelectCondition'];
 // Ältere Statuszeilen, deren Name zufällig auf „Hint“ endet (kein Feld dazu)
 $xLegacy = ['LightHint', 'NewHint'];
 $xSources = function () use ($m): array {

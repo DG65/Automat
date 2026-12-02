@@ -388,5 +388,14 @@
  "Quiet hours": "Ruhezeit",
  "Create an empty automation": "Leeren Automatismus anlegen",
  "Room (optional)": "Raum (optional)",
- "📝 Clearer forms: every field has a short label (at most 40 characters, nothing cut off any more); the explanation is right below the field — in the form, in every edit dialog and in the setup assistant.": "📝 Übersichtlichere Formulare: Jedes Feld hat eine kurze Beschriftung (höchstens 40 Zeichen, nichts wird mehr abgeschnitten); die Erklärung steht direkt darunter — im Formular, in jedem Bearbeiten-Dialog und im Einrichtungsassistenten."
+ "📝 Clearer forms: every field has a short label (at most 40 characters, nothing cut off any more); the explanation is right below the field — in the form, in every edit dialog and in the setup assistant.": "📝 Übersichtlichere Formulare: Jedes Feld hat eine kurze Beschriftung (höchstens 40 Zeichen, nichts wird mehr abgeschnitten); die Erklärung steht direkt darunter — im Formular, in jedem Bearbeiten-Dialog und im Einrichtungsassistenten.",
+ "ℹ️ NRG-Stack Verschattung not installed — the shutter automations move only by their own times.": "ℹ️ NRG-Stack Verschattung nicht installiert — die Rollladen-Automatismen fahren nur nach ihren eigenen Zeiten.",
+ "⚠️ NRG-Stack Verschattung #%s found, but its state cannot be read (contract \"shading\" 1.1 needed) — the shutters work without it.": "⚠️ NRG-Stack Verschattung #%s gefunden, ihr Zustand ist aber nicht lesbar (Vertrag „shading“ 1.1 nötig) — die Rollläden arbeiten ohne sie.",
+ "✅ 🔗 NRG-Stack Verschattung #%1$s: %2$s of %3$s shutters of the shutter automations are known there, %4$s shaded right now. In the morning shaded shutters stay with the shading.": "✅ 🔗 NRG-Stack Verschattung #%1$s: %2$s von %3$s Behängen der Rollladen-Automatismen sind dort bekannt, %4$s gerade beschattet. Morgens bleiben beschattete Behänge bei der Verschattung.",
+ "⚠️ DG65-Toolkit AirPlay-Steuerung is not installed — the announcement channels stay silent.": "⚠️ DG65-Toolkit AirPlay-Steuerung ist nicht installiert — die Durchsage-Wege bleiben stumm.",
+ "ℹ️ For announcements on a HomePod install \"DG65-Toolkit AirPlay-Steuerung\".": "ℹ️ Für Durchsagen auf einem HomePod „DG65-Toolkit AirPlay-Steuerung“ installieren.",
+ "⚠️ DG65-Toolkit AirPlay-Steuerung is installed, but there is no HomePod instance yet.": "⚠️ DG65-Toolkit AirPlay-Steuerung ist installiert, aber es gibt noch keine HomePod-Instanz.",
+ "✅ 🔗 DG65-Toolkit AirPlay-Steuerung found: %1$s HomePod(s) (%2$s).": "✅ 🔗 DG65-Toolkit AirPlay-Steuerung gefunden: %1$s HomePod(s) (%2$s).",
+ "Additional condition (optional)": "Zusätzliche Bedingung (optional)",
+ "🔗 New status lines: the form now shows whether NRG-Stack Verschattung (under \"🏠 House mode\" and in the shutter dialog) and DG65-Toolkit AirPlay-Steuerung (under \"🔔 Notifications\") are found and connected.": "🔗 Neue Statuszeilen: Das Formular zeigt jetzt, ob NRG-Stack Verschattung (unter „🏠 Hausmodus“ und im Rollladen-Dialog) und DG65-Toolkit AirPlay-Steuerung (unter „🔔 Meldungen“) gefunden und verbunden sind."
 }

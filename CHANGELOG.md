@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.2 (Build 73) — 02.12.2026
+
+- Veröffentlichungs-Checkliste des EMS (02.12.2026) gegen SUITE.md geprüft; Lücke „Statuszeile je automatischer Verbindung“ geschlossen (Dietmar „Ja“): `shadingStatusLine()` (NRG-Stack Verschattung: ✅ 🔗 bekannte/beschattete Behänge, ⚠️ ohne Vertrag shading 1.1, ℹ️ nicht installiert, nur mit Rollladen-Automatismus) im Bereich Hausmodus (`ShadingSource`) und oben im Rollladen-Dialog (`rl_shadingInfo`); `airplayStatusLine()` (✅ 🔗 HomePods mit Namen, ⚠️ nicht installiert bei vorhandenem Durchsage-Weg, ⚠️ keine HomePod-Instanz) im Bereich Meldungen (`AirplaySource`). 🔗-Zeilen grün 0x2E8B3D.
+- Dialog: „Zusätzliche Bedingung (optional)“ kurz, Erklärung als `CondHint` (SelectCondition zählt jetzt in Prüfblock X mit).
+- CHANGELOG nicht gekürzt: SUITE.md behält die letzten ~20 Versionen oder ~6 Monate, je nachdem was mehr übrig lässt — alle Automat-Versionen stammen aus den letzten 2 Monaten.
+- Prüfstand 842 (Block Y).
+
 ## 0.4.1 (Build 72) — 02.12.2026
 
 - Formular-Optik nach SUITE.md „Einheitliche Formular-Optik“ (Dietmar 02.12.2026: „baue 0.4.1 nach SUITE.md“; vorher 56 Eingabefelder über 40 Zeichen in Formular und Assistent, dazu die Dialoge): Beschriftung höchstens 40 Zeichen, der bisherige lange Text als Erklärungszeile `<Feld>Hint` direkt darunter (Übersetzungen bleiben gültig).

@@ -97,6 +97,9 @@ class Automat extends IPSModule
     // (Toolkit-Präzedenzfall Batteriewächter) — bis dahin steht die Geschichte im CHANGELOG.
     // Neu bis Version: ab der ersten Store-Veröffentlichung (0.1.32, 14.10.2026) gepflegt.
     private const NEWS_VERSIONS = [
+        '0.4.2' => [
+            '🔗 New status lines: the form now shows whether NRG-Stack Verschattung (under "🏠 House mode" and in the shutter dialog) and DG65-Toolkit AirPlay-Steuerung (under "🔔 Notifications") are found and connected.',
+        ],
         '0.4.1' => [
             '📝 Clearer forms: every field has a short label (at most 40 characters, nothing cut off any more); the explanation is right below the field — in the form, in every edit dialog and in the setup assistant.',
         ],
@@ -1500,6 +1503,78 @@ class Automat extends IPSModule
             }
         }
         return $this->shadingCache = $map;
+    }
+
+    /**
+     * Statuszeile zur NRG-Stack Verschattung (SUITE.md: Statuszeile je automatischer Verbindung, live im Formular).
+     * '' = nichts zu sagen (keine Verschattung und kein Rollladen-Automatismus).
+     */
+    private function shadingStatusLine(): string
+    {
+        $pos = [];
+        foreach ($this->rows() as $row) {
+            if (($row['Type'] ?? '') === 'rollladen') {
+                foreach (AUTOMATKatalog::vars($row, 'rl_out') as $vid) {
+                    $pos[(int)$vid] = true;
+                }
+            }
+        }
+        $ids = function_exists('VSCH_GetState') ? array_map('intval', @IPS_GetInstanceListByModuleID(self::VSCH_GUID) ?: []) : [];
+        if ($ids === []) {
+            return $pos === [] ? '' : AUTOMATText::t('ℹ️ NRG-Stack Verschattung not installed — the shutter automations move only by their own times.');
+        }
+        $known = 0;
+        $shaded = 0;
+        $readable = false;
+        foreach ($ids as $vi) {
+            try {
+                $state = json_decode((string)VSCH_GetState($vi), true);
+            } catch (Throwable $e) {
+                $state = null;
+            }
+            if (!is_array($state) || version_compare((string)($state['contractVersion'] ?? '0'), '1.1', '<')) {
+                continue;
+            }
+            $readable = true;
+            foreach ((array)($state['devices'] ?? []) as $d) {
+                $pid = (int)($d['positionID'] ?? 0);
+                if (isset($pos[$pid])) {
+                    $known++;
+                    $shaded += !empty($d['shading']) ? 1 : 0;
+                }
+            }
+        }
+        if (!$readable) {
+            return AUTOMATText::t('⚠️ NRG-Stack Verschattung #%s found, but its state cannot be read (contract "shading" 1.1 needed) — the shutters work without it.', implode(', #', $ids));
+        }
+        return AUTOMATText::t('✅ 🔗 NRG-Stack Verschattung #%1$s: %2$s of %3$s shutters of the shutter automations are known there, %4$s shaded right now. In the morning shaded shutters stay with the shading.',
+            implode(', #', $ids), $known, count($pos), $shaded);
+    }
+
+    /** Statuszeile zur DG65-Toolkit AirPlay-Steuerung (Meldeweg „Durchsage“). */
+    private function airplayStatusLine(): string
+    {
+        $sayWays = count(array_filter($this->ways(), function ($w) {
+            return ($w['typ'] ?? '') === 'say';
+        }));
+        if (!function_exists('AIRP_SayAsync')) {
+            return $sayWays > 0
+                ? AUTOMATText::t('⚠️ DG65-Toolkit AirPlay-Steuerung is not installed — the announcement channels stay silent.')
+                : AUTOMATText::t('ℹ️ For announcements on a HomePod install "DG65-Toolkit AirPlay-Steuerung".');
+        }
+        $ids = array_values(array_filter(array_map('intval', @IPS_GetInstanceListByModuleID(self::AIRPLAY_GUID) ?: []), 'IPS_InstanceExists'));
+        if ($ids === []) {
+            return AUTOMATText::t('⚠️ DG65-Toolkit AirPlay-Steuerung is installed, but there is no HomePod instance yet.');
+        }
+        $names = array_map(function ($id) {
+            return '"' . IPS_GetName($id) . '"'; // Gerätenamen des Nutzers als Zitat (Sprache des Nutzers)
+        }, array_slice($ids, 0, 4));
+        return AUTOMATText::t('✅ 🔗 DG65-Toolkit AirPlay-Steuerung found: %1$s HomePod(s) (%2$s).', count($ids), implode(', ', $names) . (count($ids) > 4 ? ' …' : ''));
+    }
+
+    private static function statusColor(string $line): int
+    {
+        return strpos($line, '🔗') !== false ? 0x2E8B3D : -1;
     }
 
     /**
@@ -3067,6 +3142,10 @@ class Automat extends IPSModule
                     }
                 }
             }
+            if ($t === 'rollladen' && $t === $type) {
+                $line = $this->shadingStatusLine();
+                array_unshift($items, ['type' => 'Label', 'name' => 'rl_shadingInfo', 'caption' => $line, 'color' => self::statusColor($line), 'visible' => $line !== '']);
+            }
             $bad = $t === $type && count($fieldProblems) > 0;
             $el[] = ['type' => 'ExpansionPanel', 'name' => 'sec_' . $t, 'caption' => ($bad ? '⛔ ' : $def['icon'] . ' ') . AUTOMATText::t('Settings: %s', $def['label']), 'expanded' => true, 'visible' => $t === $type, 'items' => $items];
             if (count($notifyItems) > 0) {
@@ -3077,7 +3156,8 @@ class Automat extends IPSModule
         foreach (AUTOMATKatalog::modes() as $m => $label) {
             $modeItems[] = ['type' => 'CheckBox', 'name' => 'm' . $m, 'caption' => $label, 'value' => true, 'visible' => !in_array($type, AUTOMATKatalog::NO_MODE_FILTER, true)];
         }
-        $modeItems[] = ['type' => 'SelectCondition', 'name' => 'Cond', 'caption' => AUTOMATText::t('Additional condition (optional, e.g. only on weekdays or only when a switch is on)'), 'multi' => true];
+        $modeItems[] = ['type' => 'SelectCondition', 'name' => 'Cond', 'caption' => AUTOMATText::t('Additional condition (optional)'), 'multi' => true];
+        $modeItems[] = ['type' => 'Label', 'name' => 'CondHint', 'caption' => AUTOMATText::t('Additional condition (optional, e.g. only on weekdays or only when a switch is on)')];
         $el[] = ['type' => 'ExpansionPanel', 'name' => 'sec_when', 'caption' => AUTOMATText::t('🕒 When is the automation active?'), 'expanded' => false, 'items' => $modeItems];
 
         if (!$isNew) {
@@ -4521,6 +4601,7 @@ class Automat extends IPSModule
 
     private function ModePanel(): array
     {
+        $shadingLine = $this->shadingStatusLine();
         $dayRef = $this->pInt('cfg_DayRef');
         $eveRef = $this->pInt('cfg_EveningRef');
         $nightRef = $this->pInt('cfg_NightRef');
@@ -4582,6 +4663,7 @@ class Automat extends IPSModule
                 ['type' => 'NumberSpinner', 'name' => 'cfg_LightHold', 'caption' => AUTOMATText::t('Hold time'), 'suffix' => ' min', 'minimum' => 0, 'maximum' => 120, 'visible' => $useLight],
                 ['type' => 'Label', 'name' => 'cfg_LightHoldHint', 'caption' => AUTOMATText::t('Hold time (how long the value must stay beyond the threshold)'), 'visible' => $useLight],
                 ['type' => 'Label', 'name' => 'LightHint', 'caption' => $lightHint, 'visible' => $useLight],
+                ['type' => 'Label', 'name' => 'ShadingSource', 'caption' => $shadingLine, 'color' => self::statusColor($shadingLine), 'visible' => $shadingLine !== ''],
                 ['type' => 'Select', 'name' => 'cfg_NightRef', 'caption' => AUTOMATText::t('Night starts'), 'width' => '520px', 'onChange' => $onRef, 'options' => $nightOpts],
                 ['type' => 'SelectTime', 'name' => 'cfg_NightFrom', 'caption' => AUTOMATText::t('Night starts at'), 'visible' => !isset(self::NIGHT_EVENTS[$nightRef])],
                 ['type' => 'NumberSpinner', 'name' => 'cfg_NightOffset', 'caption' => AUTOMATText::t('Offset (− = earlier, + = later)'), 'suffix' => ' min', 'minimum' => -240, 'maximum' => 240, 'visible' => isset(self::NIGHT_EVENTS[$nightRef])],
@@ -4658,7 +4740,8 @@ class Automat extends IPSModule
                 ['type' => 'Label', 'caption' => $legacy
                     ? AUTOMATText::t('ℹ️ These channels come from your previous settings (push/email). With "Apply changes" they are saved as a list — then you can rename them, add more and choose them per automation.')
                     : (count($ways) === 0 ? AUTOMATText::t('⚠️ No notification channel — notifications only appear in "Last notification" and in the log.') : AUTOMATText::t('✅ Default channels: %s.', implode(', ', $std) ?: AUTOMATText::t('— none (then only automations with their own choice notify) —')))],
-                ['type' => 'Label', 'caption' => AUTOMATText::t('🔊 Announcement channels speak the notification on a HomePod (module "DG65-Toolkit AirPlay-Steuerung" with speech output set up). They are not caught up after the quiet hours and stay silent in house mode Away/Holiday — alarms (water, smoke) always speak.') . (function_exists('AIRP_SayAsync') ? '' : ' ' . AUTOMATText::t('⚠️ The module is not installed.'))],
+                ['type' => 'Label', 'caption' => AUTOMATText::t('🔊 Announcement channels speak the notification on a HomePod (module "DG65-Toolkit AirPlay-Steuerung" with speech output set up). They are not caught up after the quiet hours and stay silent in house mode Away/Holiday — alarms (water, smoke) always speak.')],
+                ['type' => 'Label', 'name' => 'AirplaySource', 'caption' => $airplayLine = $this->airplayStatusLine(), 'color' => self::statusColor($airplayLine)],
                 ['type' => 'Label', 'caption' => AUTOMATText::t('ℹ️ Script channels receive $_IPS[\'TITLE\'], $_IPS[\'TEXT\'] and $_IPS[\'MEDIA\'] (ID of a camera image, e.g. from the doorbell, otherwise 0) — so any kind of notification can be connected (Telegram, Pushover, voice output …).')],
                 ['type' => 'Label', 'caption' => AUTOMATText::t('— What is notified —'), 'bold' => true],
                 ['type' => 'Label', 'caption' => count($who) > 0

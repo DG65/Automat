@@ -53,3 +53,5 @@ Stolpersteine). Kickoff mit Recherche (Symcon-Ökosystem + 11 andere Systeme): `
 - Ab 0.4.1: Formular-Optik nach SUITE.md — Eingabefeld-Beschriftung höchstens 40 Zeichen, Erklärung als `<Feld>Hint`-Label direkt
   darunter. Lange Katalogtexte über `AUTOMATKatalog::SHORT_CAPTIONS` (alter Text → `h`). Prüfstand X misst Formular, alle Dialoge
   und Assistentenseiten in DE und EN — neue Felder gleich kurz anlegen.
+- Ab 0.4.2: jede automatische Verbindung hat eine Statuszeile im Formular (`shadingStatusLine`, `airplayStatusLine`, dazu
+  RoomSource/PresenceSource); neue Partner-Anbindungen bekommen ebenso eine (✅ 🔗 grün / ⚠️ / ℹ️), Prüfblock Y.
