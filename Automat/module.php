@@ -4252,6 +4252,7 @@ class Automat extends IPSModule
                 ['type' => 'Label', 'caption' => AUTOMATText::t('Double control: Automat warns in the dialog and in suggestions when the same devices are already used by another automation, a triggered event or another instance. Two controllers on one light contradict each other — switch off one side.')],
                 ['type' => 'Label', 'caption' => AUTOMATText::t('Scripts: AUTOMAT_Overview(<InstanceID>) returns the state of all automations as text; IPS_RequestAction(<InstanceID>, \'Hausmodus\', 0…4) or \'Pause\', true/false switches globally.')],
                 ['type' => 'Button', 'caption' => AUTOMATText::t('💬 Forum thread: questions, wishes, bugs'), 'onClick' => "echo '" . self::FORUM_URL . "';", 'link' => true],
+                ['type' => 'Button', 'caption' => AUTOMATText::t('To the repository'), 'onClick' => "echo '" . self::REPO_URL . "';", 'link' => true],
             ],
         ];
     }
@@ -4886,12 +4887,12 @@ class Automat extends IPSModule
             return null;
         }
         return [
-            'type' => 'ExpansionPanel', 'name' => 'ForumHintPanel', 'expanded' => true, 'caption' => AUTOMATText::t('💬  Feedback'),
+            // Einheitlicher Wortlaut (SUITE.md Formular-Optik Punkt 4, Dietmar 02.12.2026); Automat hat eine Stable → ohne „ist Beta —“
+            'type' => 'ExpansionPanel', 'name' => 'ForumHintPanel', 'expanded' => true, 'caption' => AUTOMATText::t('💬  Feedback in the Symcon forum'),
             'items' => [
-                ['type' => 'Label', 'caption' => AUTOMATText::t('🧪 Automat is new (beta) — questions, wishes for further automations and bugs are welcome in the forum thread. Feedback on devices I do not have myself is especially helpful (shutters, push buttons, water/smoke detectors, ventilation).')],
-                ['type' => 'Button', 'caption' => AUTOMATText::t('💬 To the forum thread'), 'onClick' => "echo '" . self::FORUM_URL . "';", 'link' => true],
-                ['type' => 'Button', 'caption' => AUTOMATText::t('To the repository'), 'onClick' => "echo '" . self::REPO_URL . "';", 'link' => true],
-                ['type' => 'Button', 'caption' => AUTOMATText::t('Got it – do not show again'), 'onClick' => 'AUTOMAT_AckForumHint($id);'],
+                ['type' => 'Label', 'caption' => AUTOMATText::t('Feedback, bugs and wishes are explicitly welcome in the forum thread.')],
+                ['type' => 'Button', 'caption' => AUTOMATText::t('To the forum thread'), 'onClick' => "echo '" . self::FORUM_URL . "';", 'link' => true],
+                ['type' => 'Button', 'caption' => AUTOMATText::t("Got it – don't show again"), 'onClick' => 'AUTOMAT_AckForumHint($id);'],
             ],
         ];
     }

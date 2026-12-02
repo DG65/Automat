@@ -397,5 +397,9 @@
  "⚠️ DG65-Toolkit AirPlay-Steuerung is installed, but there is no HomePod instance yet.": "⚠️ DG65-Toolkit AirPlay-Steuerung ist installiert, aber es gibt noch keine HomePod-Instanz.",
  "✅ 🔗 DG65-Toolkit AirPlay-Steuerung found: %1$s HomePod(s) (%2$s).": "✅ 🔗 DG65-Toolkit AirPlay-Steuerung gefunden: %1$s HomePod(s) (%2$s).",
  "Additional condition (optional)": "Zusätzliche Bedingung (optional)",
- "🔗 New status lines: the form now shows whether NRG-Stack Verschattung (under \"🏠 House mode\" and in the shutter dialog) and DG65-Toolkit AirPlay-Steuerung (under \"🔔 Notifications\") are found and connected.": "🔗 Neue Statuszeilen: Das Formular zeigt jetzt, ob NRG-Stack Verschattung (unter „🏠 Hausmodus“ und im Rollladen-Dialog) und DG65-Toolkit AirPlay-Steuerung (unter „🔔 Meldungen“) gefunden und verbunden sind."
+ "🔗 New status lines: the form now shows whether NRG-Stack Verschattung (under \"🏠 House mode\" and in the shutter dialog) and DG65-Toolkit AirPlay-Steuerung (under \"🔔 Notifications\") are found and connected.": "🔗 Neue Statuszeilen: Das Formular zeigt jetzt, ob NRG-Stack Verschattung (unter „🏠 Hausmodus“ und im Rollladen-Dialog) und DG65-Toolkit AirPlay-Steuerung (unter „🔔 Meldungen“) gefunden und verbunden sind.",
+ "💬  Feedback in the Symcon forum": "💬  Feedback im Symcon-Forum",
+ "Feedback, bugs and wishes are explicitly welcome in the forum thread.": "Rückmeldungen, Fehler und Wünsche sind ausdrücklich willkommen im Forum-Thread.",
+ "To the forum thread": "Zum Forums-Thread",
+ "Got it – don't show again": "Verstanden – nicht mehr anzeigen"
 }

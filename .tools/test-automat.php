@@ -3544,6 +3544,20 @@ $yAs = wzFind(json_decode($m->GetConfigurationForm(), true)['elements'], 'Airpla
 check('… steht im Bereich Meldungen', is_array($yAs) && strpos($yAs['caption'], 'AirPlay-Steuerung') !== false);
 $m->props['Automations'] = $yKeep;
 
+heading('Z. Feedback-Hinweis im einheitlichen Wortlaut (SUITE.md Punkt 4, 02.12.2026)');
+$m->attrs['ForumHintGone'] = false;
+$zP = wzFind(json_decode($m->GetConfigurationForm(), true)['elements'], 'ForumHintPanel');
+$zItems = $zP['items'] ?? [];
+$zDe = fn($c) => $GLOBALS['DE'][$c] ?? $c;
+$zBtns = array_values(array_filter($zItems, fn($e) => ($e['type'] ?? '') === 'Button'));
+$zLabels = array_values(array_filter($zItems, fn($e) => ($e['type'] ?? '') === 'Label'));
+check('Titel „💬  Feedback im Symcon-Forum“, aufgeklappt', $zDe((string)($zP['caption'] ?? '')) === '💬  Feedback im Symcon-Forum' && ($zP['expanded'] ?? false) === true);
+check('Genau ein Satz (Stable-Fassung, Automat hat eine Stable)', count($zLabels) === 1 && $zDe((string)$zLabels[0]['caption']) === 'Rückmeldungen, Fehler und Wünsche sind ausdrücklich willkommen im Forum-Thread.');
+check('Genau zwei Knöpfe ohne Emoji, Forum mit echo/link, kein Repository-Knopf',
+    count($zBtns) === 2 && $zDe((string)$zBtns[0]['caption']) === 'Zum Forums-Thread' && ($zBtns[0]['link'] ?? false) === true && strpos((string)$zBtns[0]['onClick'], "echo 'https://community.symcon.de/") === 0
+    && $zDe((string)$zBtns[1]['caption']) === 'Verstanden – nicht mehr anzeigen' && strpos(json_encode($zItems), 'github.com') === false);
+check('GitHub-Link steht im Doku-Panel', strpos(json_encode(json_decode($m->GetConfigurationForm(), true)['elements']), "echo 'https:\/\/github.com\/DG65\/Automat'") !== false);
+
 heading('X. Formular-Optik: Beschriftung höchstens 40 Zeichen, Erklärung als <Feld>Hint (SUITE.md, 0.4.1)');
 $xInputs = ['NumberSpinner', 'CheckBox', 'Select', 'SelectVariable', 'ValidationTextBox', 'SelectTime', 'SelectScript', 'SelectInstance', 'SelectObject',
     'PasswordTextBox', 'SelectColor', 'SelectDateTime', 'SelectLocation', 'HorizontalSlider', 'SelectFile', 'SelectMedia', 'SelectEvent', 'SelectCategory', 'SelectLink', 'SelectCondition'];

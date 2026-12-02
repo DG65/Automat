@@ -1,5 +1,9 @@
 # Changelog
 
+## Unveröffentlicht
+
+- Feedback-Hinweis im einheitlichen Wortlaut (SUITE.md Formular-Optik Punkt 4, Dietmar 02.12.2026, Hinweis EMS): Titel „💬  Feedback im Symcon-Forum“, ein Satz (Stable-Fassung), zwei Knöpfe ohne Emoji; Repository-Knopf ins Doku-Panel. Prüfstand 846 (Block Z).
+
 ## 0.4.2 (Build 73) — 02.12.2026
 
 - Veröffentlichungs-Checkliste des EMS (02.12.2026) gegen SUITE.md geprüft; Lücke „Statuszeile je automatischer Verbindung“ geschlossen (Dietmar „Ja“): `shadingStatusLine()` (NRG-Stack Verschattung: ✅ 🔗 bekannte/beschattete Behänge, ⚠️ ohne Vertrag shading 1.1, ℹ️ nicht installiert, nur mit Rollladen-Automatismus) im Bereich Hausmodus (`ShadingSource`) und oben im Rollladen-Dialog (`rl_shadingInfo`); `airplayStatusLine()` (✅ 🔗 HomePods mit Namen, ⚠️ nicht installiert bei vorhandenem Durchsage-Weg, ⚠️ keine HomePod-Instanz) im Bereich Meldungen (`AirplaySource`). 🔗-Zeilen grün 0x2E8B3D.
