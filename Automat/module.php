@@ -347,6 +347,7 @@ class Automat extends IPSModule
         $this->RegisterAttributeBoolean('ForumHintGone', false);
         $this->RegisterAttributeString('WizardDraft', '{}');
         $this->RegisterAttributeBoolean('WizardAutoShown', false);
+        $this->RegisterAttributeString('WizardSlots', '{}');
 
         $this->RegisterTimer('Tick', 0, 'AUTOMAT_Tick($_IPS[\'TARGET\']);');
         $this->RegisterMessage(0, IPS_KERNELMESSAGE);

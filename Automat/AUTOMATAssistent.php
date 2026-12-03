@@ -14,7 +14,9 @@ declare(strict_types=1);
  *
  * Regeln (SUITE.md): Seitenskripte nutzen nur Felder der eigenen Seite; nextPage liest nur eigene Felder oder den
  * Entwurf, den eine FRÜHERE Seite geschrieben hat; UpdateFormField im Assistenten nur auf einfache Felder.
- * Feste Zahl an Vorschlags-Plätzen je Seite (WIZ_SLOTS), damit die Skripte beim Formularbau alle Feldnamen kennen.
+ * Die Zahl der Vorschlags-Plätze je Seite steht beim Formularbau fest (Attribut WizardSlots), damit die Skripte alle
+ * Feldnamen kennen. Ab 0.4.3 so viele Plätze wie Vorschläge (höchstens 40): unsichtbare Plätze belegten in der Konsole
+ * trotzdem Abstand und schoben die Einstellungen weit nach unten (Dietmar 03.12.2026).
  */
 trait AUTOMATAssistent
 {
@@ -81,10 +83,30 @@ trait AUTOMATAssistent
         }, array_keys(AUTOMATKatalog::types()));
     }
 
-    private static function wizardPageNames(string $type): array
+    /** Plätze einer Art-Seite, wie sie beim Formularbau festgelegt wurden (Skripte und Seite müssen übereinstimmen). */
+    private function wizardSlotCount(string $type): int
+    {
+        $m = json_decode($this->aStr('WizardSlots'), true);
+        return is_array($m) && isset($m[$type]) ? max(0, min(self::wizSlots(), (int)$m[$type])) : self::wizSlots();
+    }
+
+    /** Beim Formularbau: je Art so viele Plätze wie Vorschläge (höchstens 40) merken. */
+    private function wizardFixSlots(): void
+    {
+        $m = array_fill_keys(array_keys(AUTOMATKatalog::types()), 0);
+        foreach ($this->sortedSuggestions(0) as $s) {
+            $t = (string)$s['type'];
+            if (isset($m[$t])) {
+                $m[$t] = min(self::wizSlots(), $m[$t] + 1);
+            }
+        }
+        $this->WriteAttributeString('WizardSlots', json_encode($m));
+    }
+
+    private function wizardPageNames(string $type): array
     {
         $n = ['WE_' . $type];
-        for ($i = 0; $i < self::wizSlots(); $i++) {
+        for ($i = 0; $i < $this->wizardSlotCount($type); $i++) {
             $n[] = 'WP_' . $type . '_' . $i;
         }
         foreach (array_keys(self::wizardFieldDefs($type)) as $f) {
@@ -107,6 +129,7 @@ trait AUTOMATAssistent
                 $this->Discover();
             }
         }
+        $this->wizardFixSlots();
         $types = array_keys(AUTOMATKatalog::types());
         $pages = [[
             'name' => 'start', 'caption' => AUTOMATText::t('Setup assistant · Kinds'),
@@ -118,7 +141,7 @@ trait AUTOMATAssistent
             $pages[] = [
                 'name' => 'k_' . $t, 'caption' => AUTOMATKatalog::label($t),
                 'items' => 'return AUTOMAT_UIWizardItems($id, "' . $t . '");',
-                'onConfirm' => 'AUTOMAT_UIWizardStore($id, "' . $t . '", ' . self::wizardJsonOf(self::wizardPageNames($t)) . ');',
+                'onConfirm' => 'AUTOMAT_UIWizardStore($id, "' . $t . '", ' . self::wizardJsonOf($this->wizardPageNames($t)) . ');',
                 // Folgeseite aus dem Entwurf der Seite „Arten“ (frühere Seite, SUITE.md Regel 5 Gegenbefund)
                 'nextPage' => 'return AUTOMAT_UIWizardNext($id, "' . $t . '", "{}");',
                 'onUndo' => 'AUTOMAT_UIWizardBack($id, "' . $t . '");',
@@ -234,10 +257,11 @@ trait AUTOMATAssistent
     {
         $def = AUTOMATKatalog::types()[$t];
         $sugg = $this->wizardSuggestionsOf($t);
+        $slots = $this->wizardSlotCount($t);
         // Gezeigte Vorschläge merken: Platz i gehört zu diesem Schlüssel
         $d['shown'][$t] = array_map(function ($s) {
             return (string)$s['key'];
-        }, array_slice($sugg, 0, self::wizSlots()));
+        }, array_slice($sugg, 0, $slots));
         $this->wizardSaveDraft($d);
         $prev = (array)($d['pick'][$t] ?? []);
         $items = [['type' => 'Label', 'caption' => $def['desc']]];
@@ -256,7 +280,7 @@ trait AUTOMATAssistent
         } else {
             $items[] = ['type' => 'Label', 'caption' => AUTOMATText::t('No matching devices found.')];
         }
-        for ($i = 0; $i < self::wizSlots(); $i++) {
+        for ($i = 0; $i < $slots; $i++) {
             $s = $sugg[$i] ?? null;
             $warn = $s !== null ? array_values(array_filter((array)$s['conflicts'], function ($c) {
                 return strpos((string)$c, '⚠️') === 0;
@@ -272,8 +296,8 @@ trait AUTOMATAssistent
             }
             $items[] = ['type' => 'Label', 'name' => 'WP_' . $t . '_' . $i . 'Hint', 'visible' => $s !== null, 'caption' => $hint];
         }
-        if (count($sugg) > self::wizSlots()) {
-            $items[] = ['type' => 'Label', 'caption' => AUTOMATText::t('ℹ️ %s more suggestions of this kind are in "🔎 Discover".', count($sugg) - self::wizSlots())];
+        if (count($sugg) > $slots) {
+            $items[] = ['type' => 'Label', 'caption' => AUTOMATText::t('ℹ️ %s more suggestions of this kind are in "🔎 Discover".', count($sugg) - $slots)];
         }
         $emptyShown = $sugg === [] && !($houseWide && $have !== []);
         $items[] = ['type' => 'CheckBox', 'name' => 'WE_' . $t, 'visible' => $emptyShown,

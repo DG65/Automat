@@ -3461,7 +3461,14 @@ check('Weiter von „Arten“ → erste angehakte Art', $m->UIWizardNext('start'
 $m->UIWizardStore('start', json_encode($wKind));
 $wItems = $m->UIWizardItems('fertig');
 $wSlots = array_values(array_filter($wItems, fn($e) => ($e['type'] ?? '') === 'CheckBox' && strpos((string)($e['name'] ?? ''), 'WP_fertig_') === 0));
-check('Art-Seite: feste Zahl an Plätzen, sichtbar nur so viele wie Vorschläge', count($wSlots) === 40 && count(array_filter($wSlots, fn($e) => $e['visible'])) === min(40, count($wSugg)));
+check('Art-Seite: so viele Plätze wie Vorschläge, alle sichtbar (kein Leerraum durch unsichtbare Plätze, 0.4.3)', count($wSugg) > 0 && count($wSlots) === min(40, count($wSugg)) && count(array_filter($wSlots, fn($e) => $e['visible'])) === count($wSlots), count($wSlots) . ' Plätze / ' . count($wSugg) . ' Vorschläge');
+$wPgN = array_column(json_decode($m->GetConfigurationForm(), true)['elements'][0]['popup']['pages'] ?? [], null, 'name');
+check('… Seitenskript nennt genau diese Plätze', substr_count($wPgN['k_fertig']['onConfirm'] ?? '', '"WP_fertig_') === count($wSlots));
+$wAttrKeep = $m->attrs['WizardSlots'];
+$m->attrs['WizardSlots'] = json_encode(['fertig' => count($wSlots) + 2]);
+$wMore = array_filter($m->UIWizardItems('fertig'), fn($e) => ($e['type'] ?? '') === 'CheckBox' && strpos((string)($e['name'] ?? ''), 'WP_fertig_') === 0);
+check('… weniger Vorschläge als beim Formularbau: übrige Plätze bleiben als unsichtbare Felder da (Regel 6)', count($wMore) === count($wSlots) + 2 && count(array_filter($wMore, fn($e) => $e['visible'])) === count($wSlots));
+$m->attrs['WizardSlots'] = $wAttrKeep;
 check('… mit den wichtigsten Einstellungen (Nachlauf, Meldung)', wzFind($wItems, 'WS_fertig_gf_nach') !== null && wzFind($wItems, 'WS_fertig_gf_push') !== null);
 $wVals = ['WE_fertig' => false, 'WS_fertig_gf_nach' => 7, 'WS_fertig_gf_push' => false];
 for ($i = 0; $i < 40; $i++) {
