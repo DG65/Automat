@@ -1,6 +1,6 @@
 # Changelog
 
-## Unveröffentlicht
+## 0.4.3 (Build 74) — 03.12.2026
 
 - Gewohnheitsvorschläge entfernt (Zeitschaltuhr „Licht … aus (Gewohnheit)“ aus dem Archiv): Sie schalteten zur üblichen Uhrzeit (Median) aus, also an jedem zweiten Abend Licht, das noch gebraucht wurde; vergessenes Licht stellt ein Bewegungs-/Abwesenheits-Automatismus sicherer aus (Dietmar 03.12.2026). Bereits angelegte Zeilen bleiben unverändert. Entdecken liest dafür kein Archiv mehr.
 - Einrichtungsassistent: unter jedem Vorschlag steht jetzt die Begründung (welche Geräte, welche Werte) statt nur des Titels.

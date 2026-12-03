@@ -97,6 +97,10 @@ class Automat extends IPSModule
     // (Toolkit-Präzedenzfall Batteriewächter) — bis dahin steht die Geschichte im CHANGELOG.
     // Neu bis Version: ab der ersten Store-Veröffentlichung (0.1.32, 14.10.2026) gepflegt.
     private const NEWS_VERSIONS = [
+        '0.4.3' => [
+            '🧭 Setup assistant: no more empty space before the settings; below every suggestion you now see why it is suggested (which devices, which values).',
+            '💡 Discover no longer suggests timer switches from habits (they switched off at the usual time, i.e. often while the light was still needed). Timer switches already created keep working.',
+        ],
         '0.4.2' => [
             '🔗 New status lines: the form now shows whether NRG-Stack Verschattung (under "🏠 House mode" and in the shutter dialog) and DG65-Toolkit AirPlay-Steuerung (under "🔔 Notifications") are found and connected.',
         ],

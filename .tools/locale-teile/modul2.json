@@ -402,5 +402,7 @@
  "Feedback, bugs and wishes are explicitly welcome in the forum thread.": "Rückmeldungen, Fehler und Wünsche sind ausdrücklich willkommen im Forum-Thread.",
  "To the forum thread": "Zum Forums-Thread",
  "Got it – don't show again": "Verstanden – nicht mehr anzeigen",
- "✅ 🔗 NRG-Stack Verschattung #%s found — there is no shutter automation here to coordinate with it yet.": "✅ 🔗 NRG-Stack Verschattung #%s gefunden — hier gibt es noch keinen Rollladen-Automatismus, der sich mit ihr abstimmt."
+ "✅ 🔗 NRG-Stack Verschattung #%s found — there is no shutter automation here to coordinate with it yet.": "✅ 🔗 NRG-Stack Verschattung #%s gefunden — hier gibt es noch keinen Rollladen-Automatismus, der sich mit ihr abstimmt.",
+ "🧭 Setup assistant: no more empty space before the settings; below every suggestion you now see why it is suggested (which devices, which values).": "🧭 Einrichtungsassistent: kein Leerraum mehr vor den Einstellungen; unter jedem Vorschlag steht jetzt, warum er vorgeschlagen wird (welche Geräte, welche Werte).",
+ "💡 Discover no longer suggests timer switches from habits (they switched off at the usual time, i.e. often while the light was still needed). Timer switches already created keep working.": "💡 Entdecken schlägt keine Zeitschaltuhren aus Gewohnheiten mehr vor (sie schalteten zur üblichen Uhrzeit aus, also oft, während das Licht noch gebraucht wurde). Bereits angelegte Zeitschaltuhren arbeiten weiter."
 }
