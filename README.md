@@ -72,7 +72,6 @@ Geräten vor, was sich lohnt.
 - **Probelauf** je Automatismus: nichts schalten, nichts melden, nur protokollieren, was passiert wäre.
 - **Feiertage** nach Bundesland (DE), Österreich oder Schweiz für Rollläden, Aufwachlicht und Zeitschaltuhr.
 - **Statistik** je Automatismus (Schaltungen, Meldungen) und Hinweis auf solche, die 30 Tage nichts getan haben.
-- **Gewohnheiten**: Entdecken wertet das Archiv der Lichter aus und schlägt z. B. „werktags um 22:30 aus“ vor.
 - **Formular: Aufbau** — je Bereich wählen, ob er beim Öffnen auf- oder zugeklappt ist, an welcher Position er
   steht oder ob er ganz ausgeblendet wird (z. B. „Katalog“ und „Entdecken“, wenn alles eingerichtet ist).
 - **Bedingungen** über Symcons eigene Bedingungs-Auswahl (z. B. nur werktags, nur wenn ein Schalter an ist).

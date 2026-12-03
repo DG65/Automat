@@ -2169,7 +2169,7 @@ class Automat extends IPSModule
     {
         $this->confCache = null;
         $items = $this->collectItems();
-        $sugg = AUTOMATErkennung::suggest($items, $this->allRows(), $this->dismissed(), $this->roomLabels, $this->habits($items));
+        $sugg = AUTOMATErkennung::suggest($items, $this->allRows(), $this->dismissed(), $this->roomLabels);
         foreach ($sugg as &$s) {
             $s['conflicts'] = self::conflictLines($this->conflicts($s['row'], ''));
         }
@@ -2802,51 +2802,6 @@ class Automat extends IPSModule
             }
         }
         return [$rows, $idle];
-    }
-
-    /**
-     * Gewohnheiten aus dem Archiv: Lichter, die werktags meist zur selben Zeit ausgehen (4 Wochen, wochenweise abgefragt).
-     * Rückgabe vid => ['min' => Minuten, 'days' => n, 'hits' => n].
-     */
-    private function habits(array $items): array
-    {
-        $ac = (int)(@IPS_GetInstanceListByModuleID(self::ARCHIVE_GUID)[0] ?? 0);
-        if ($ac <= 0 || !function_exists('AC_GetLoggingStatus') || !function_exists('AC_GetLoggedValues')) {
-            return [];
-        }
-        $now = $this->now();
-        $out = [];
-        $n = 0;
-        foreach ($items as $it) {
-            if (($it['role'] ?? '') !== 'light' || $n >= 25) {
-                continue;
-            }
-            $vid = (int)$it['vid'];
-            try {
-                if (!AC_GetLoggingStatus($ac, $vid)) {
-                    continue;
-                }
-                $n++;
-                $ev = [];
-                for ($w = 4; $w >= 1; $w--) {
-                    $vals = AC_GetLoggedValues($ac, $vid, strtotime('-' . $w . ' weeks', $now), strtotime('-' . ($w - 1) . ' weeks', $now), 0);
-                    if ($vals === false) {
-                        $this->SendDebug('Gewohnheit', 'Archiv lieferte nichts für #' . $vid, 0);
-                        continue;
-                    }
-                    foreach (array_reverse((array)$vals) as $e) {
-                        $ev[] = [(int)$e['TimeStamp'], AUTOMATLogik::isTrue($e['Value'])];
-                    }
-                }
-                $h = AUTOMATLogik::habitOff($ev);
-                if ($h !== null) {
-                    $out[$vid] = $h;
-                }
-            } catch (Throwable $e) {
-                continue;
-            }
-        }
-        return $out;
     }
 
     /** AUTOMAT_DismissSuggestions($id, $keysJson): string — angehakte Vorschläge nicht mehr anbieten. */

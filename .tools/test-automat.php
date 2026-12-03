@@ -1389,24 +1389,12 @@ at('12:00:00');
 
 check('Uhrzeit: bei Stunden Abstand ohne Sekunden, bei Minuten mit', AUTOMATLogik::fmtClock(ts('2026-10-13 18:41:36'), ts('2026-10-13 11:47:00')) === '18:41 Uhr (in 6 h 54 min)' && AUTOMATLogik::fmtClock(ts('2026-10-13 12:03:20'), ts('2026-10-13 12:00:00')) === '12:03:20 Uhr (in 3:20 min)');
 
-heading('A8k. Feiertage, Taupunkt, Gewohnheit');
+heading('A8k. Feiertage, Taupunkt');
 check('Ostern 2026 = 05.04., 2027 = 28.03.', AUTOMATLogik::easter(2026) === [4, 5] && AUTOMATLogik::easter(2027) === [3, 28]);
 check('Bundesweit: Karfreitag, Pfingstmontag, Tag der Deutschen Einheit', AUTOMATLogik::holiday('2026-04-03', 'BW') === 'Karfreitag' && AUTOMATLogik::holiday('2026-05-25', 'NW') === 'Pfingstmontag' && AUTOMATLogik::holiday('2026-10-03', 'HH') === 'Tag der Deutschen Einheit');
 check('Länder: Fronleichnam BW ja, NI nein; Reformationstag SN; Buß- und Bettag SN 18.11.2026', AUTOMATLogik::holiday('2026-06-04', 'BW') === 'Fronleichnam' && AUTOMATLogik::holiday('2026-06-04', 'NI') === '' && AUTOMATLogik::holiday('2026-10-31', 'SN') === 'Reformationstag' && AUTOMATLogik::holiday('2026-11-18', 'SN') === 'Buß- und Bettag' && AUTOMATLogik::holiday('2026-11-18', 'BY') === '');
 check('Österreich 26.10., ohne Bundesland keine Feiertage', AUTOMATLogik::holiday('2026-10-26', 'AT') === 'Nationalfeiertag' && AUTOMATLogik::holiday('2026-12-25', '') === '');
 check('Taupunkt 20 °C / 50 % ≈ 9,3 °C', abs(AUTOMATLogik::dewPoint(20, 50) - 9.26) < 0.1);
-$evH = [];
-for ($i = 0; $i < 21; $i++) {
-    $day = strtotime('2026-09-14 +' . $i . ' days');
-    if ((int)date('N', $day) > 5) {
-        continue;
-    }
-    $evH[] = [strtotime(date('Y-m-d', $day) . ' 19:00'), true];
-    $evH[] = [strtotime(date('Y-m-d', $day) . ' 22:' . (25 + $i % 10)), false];
-}
-$hb = AUTOMATLogik::habitOff($evH);
-check('Gewohnheit: werktags um ~22:30 aus erkannt', $hb !== null && $hb['min'] === 1350 && $hb['days'] === 15, json_encode($hb));
-check('Gewohnheit: zu wenige Tage → keine', AUTOMATLogik::habitOff(array_slice($evH, 0, 10)) === null);
 
 heading('A8l. Gehen-Check');
 $gc = AUTOMATKatalog::defaults('gehen') + ['Uid' => 'agehn1', 'Name' => 'Gehen-Check'];

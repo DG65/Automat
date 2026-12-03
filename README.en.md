@@ -76,7 +76,6 @@ devices what is worth automating.
 - **Dry run** per automation: switch nothing, notify nothing, only log what would have happened.
 - **Public holidays** by German state, Austria or Switzerland for shutters, wake-up light and time switch.
 - **Statistics** per automation (switchings, notifications) and a hint on those that did nothing for 30 days.
-- **Habits**: Discover evaluates the archive of the lights and suggests e.g. "weekdays at 22:30 off".
 - **Form: layout** — choose per section whether it is expanded or collapsed when opening, at which position it
   stands or whether it is hidden completely (e.g. "Catalog" and "Discover" once everything is set up).
 - **Conditions** via Symcon's own condition selection (e.g. only on weekdays, only when a switch is on).

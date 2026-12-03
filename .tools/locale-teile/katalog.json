@@ -1,7 +1,6 @@
 {
     " (contact reports \"true\" = closed, detected)": " (Kontakt meldet „wahr“ = geschlossen, erkannt)",
     " (now %s)": " (jetzt %s)",
-    "\"%1$s\" went off on %2$s of %3$s weekday evenings at %4$s (±30 min) — switch off in case it is forgotten": "„%1$s“ ging an %2$s von %3$s Werktagsabenden um %4$s Uhr (±30 min) aus — ausschalten, falls es mal vergessen wird",
     "\"%s\" is before 12:00 — closing times after midnight are not supported (please choose e.g. 23:59).": "„%s“ liegt vor 12 Uhr — Schließzeiten nach Mitternacht werden nicht unterstützt (bitte z. B. 23:59 wählen).",
     "\"%s\" is not selected.": "„%s“ ist nicht gewählt.",
     "\"%s\" — enter in the dialog what short/double/long press should do": "„%s“ — im Dialog eintragen, was kurz/doppelt/lang drücken tun soll",
@@ -26,7 +25,6 @@
     "%s contact(s)": "%s Kontakt(e)",
     "%s device(s) on alarm": "%s Gerät(e) bei Alarm",
     "%s light(s) found — off in \"Night\", \"Away\" and \"Holiday\"; please check in the dialog which of them should really go off": "%s Licht(er) gefunden — bei „Nacht“, „Abwesend“ und „Urlaub“ aus; bitte im Dialog prüfen, was davon wirklich aus soll",
-    "%s off (habit)": "%s aus (Gewohnheit)",
     "%s open": "%s offen",
     "%s sensor(s)": "%s Melder",
     "%s setpoint(s)": "%s Sollwert(e)",
@@ -114,7 +112,6 @@
     "Fri": "Fr",
     "Further sign of presence": "Weiteres Anzeichen für Anwesenheit",
     "Good again below (e.g. 55 % or 800 ppm)": "Wieder gut unter (z. B. 55 % oder 800 ppm)",
-    "Habit: timer switch": "Gewohnheit: Zeitschaltuhr",
     "Heating by house mode": "Heizung nach Hausmodus",
     "Heating setpoint (thermostat)": "Heizungs-Sollwert (Thermostat)",
     "Heating setpoints": "Heizungs-Sollwerte",

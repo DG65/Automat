@@ -2,6 +2,8 @@
 
 ## Unveröffentlicht
 
+- Gewohnheitsvorschläge entfernt (Zeitschaltuhr „Licht … aus (Gewohnheit)“ aus dem Archiv): Sie schalteten zur üblichen Uhrzeit (Median) aus, also an jedem zweiten Abend Licht, das noch gebraucht wurde; vergessenes Licht stellt ein Bewegungs-/Abwesenheits-Automatismus sicherer aus (Dietmar 03.12.2026). Bereits angelegte Zeilen bleiben unverändert. Entdecken liest dafür kein Archiv mehr.
+- Einrichtungsassistent: unter jedem Vorschlag steht jetzt die Begründung (welche Geräte, welche Werte) statt nur des Titels.
 - Einrichtungsassistent: Eine Art-Seite hat nur noch so viele Plätze, wie es Vorschläge gibt. Die unsichtbaren Plätze hatten in der Konsole einen großen Leerraum vor den Einstellungen erzeugt.
 - Statuszeile Verschattung ohne Rollladen-Automatismus: statt „0 von 0 Behängen“ der Hinweis, dass hier noch nichts abzustimmen ist (live 03.12.2026, Testinstanz #38186).
 - Feedback-Hinweis im einheitlichen Wortlaut (SUITE.md Formular-Optik Punkt 4, Dietmar 02.12.2026, Hinweis EMS): Titel „💬  Feedback im Symcon-Forum“, ein Satz (Stable-Fassung), zwei Knöpfe ohne Emoji; Repository-Knopf ins Doku-Panel. Prüfstand 846 (Block Z).

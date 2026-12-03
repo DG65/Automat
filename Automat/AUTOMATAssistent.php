@@ -290,7 +290,8 @@ trait AUTOMATAssistent
             // Beschriftung = Name des künftigen Automatismus (kurz), Raum und Vorschlag als Erklärung darunter (SUITE.md)
             $items[] = ['type' => 'CheckBox', 'name' => 'WP_' . $t . '_' . $i, 'visible' => $s !== null, 'value' => $val,
                 'caption' => $s !== null ? self::wizardShort((string)($s['row']['Name'] ?? $s['title'])) : ''];
-            $hint = $s !== null ? $room . ' · ' . $s['title'] : '';
+            // Erklärung: Begründung des Vorschlags (welche Geräte, welche Werte), sonst der Titel
+            $hint = $s !== null ? $room . ' · ' . (trim((string)($s['why'] ?? '')) ?: $s['title']) : '';
             if ($warn !== []) {
                 $hint .= "\n" . mb_substr((string)$warn[0], 0, 200) . (count($warn) > 1 ? AUTOMATText::t(' (+%s more)', count($warn) - 1) : '');
             }

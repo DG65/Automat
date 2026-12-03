@@ -419,7 +419,7 @@ class AUTOMATErkennung
      * $existing = vorhandene Listenzeilen, $dismissed = ausgeblendete Schlüssel.
      * Rückgabe: Liste ['key','type','room','title','row' (vorbelegte Listenzeile),'why']
      */
-    public static function suggest(array $items, array $existing, array $dismissed, array $knownRooms = [], array $habits = []): array
+    public static function suggest(array $items, array $existing, array $dismissed, array $knownRooms = []): array
     {
         $used = [];
         foreach ($existing as $row) {
@@ -662,30 +662,6 @@ class AUTOMATErkennung
                 $add('sommer', $room, AUTOMATText::t('Summer ventilation'), $row, AUTOMATText::t('Inside "%1$s", outside "%2$s" — "close the windows" or "ventilate now" from 23 °C inside', trim((string)$it['inst']) ?: $it['name'], trim((string)$outside['inst']) ?: $outside['name']), [$it['vid'], $outside['vid']]);
             }
         }
-        // Gewohnheiten aus dem Archiv: Licht geht werktags meist zur selben Zeit aus → Zeitschaltuhr „nur ausschalten“
-        $lightBy = [];
-        foreach ($items as $it) {
-            $lightBy[(int)$it['vid']] = $it;
-        }
-        foreach ($habits as $vid => $h) {
-            $it = $lightBy[(int)$vid] ?? null;
-            if ($it === null) {
-                continue;
-            }
-            $m = (int)$h['min'] % 1440;
-            $row = AUTOMATKatalog::defaults('zeitschalt');
-            $label = trim((string)$it['inst']) ?: (string)$it['name'];
-            $row['Name'] = AUTOMATText::t('%s off (habit)', $label);
-            $row['Room'] = (string)($it['room'] ?? '');
-            $row['zs_out1'] = (int)$vid;
-            $row['zs_modus'] = 1;
-            $row['zs_aus'] = AUTOMATKatalog::time(intdiv($m, 60), $m % 60);
-            $row['zs_t6'] = false;
-            $row['zs_t7'] = false;
-            $row['zs_feiertag'] = 2;
-            $add('zeitschalt', (string)($it['room'] ?? ''), AUTOMATText::t('Habit: timer switch'), $row, AUTOMATText::t('"%1$s" went off on %2$s of %3$s weekday evenings at %4$s (±30 min) — switch off in case it is forgotten', $label, $h['hits'], $h['days'], sprintf('%02d:%02d', intdiv($m, 60), $m % 60)), [(int)$vid]);
-        }
-
         // Taster: je Taster ein Vorschlag (Aktionen trägt der Nutzer ein)
         foreach (array_slice($byR('button'), 0, 6) as $it) {
             $row = AUTOMATKatalog::defaults('taster');

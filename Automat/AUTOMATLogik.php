@@ -2034,44 +2034,6 @@ class AUTOMATLogik
         return $res;
     }
 
-    /**
-     * Gewohnheit aus dem Archiv: an welchen Werktagsabenden geht ein Licht typischerweise aus?
-     * $events: [[ts, an(bool)], …] aufsteigend. Rückgabe ['min' => Minuten nach Mitternacht (20:00–03:00 → >1440 möglich), 'days' => n, 'hits' => n] oder null.
-     */
-    public static function habitOff(array $events, int $minDays = 8): ?array
-    {
-        $byDay = [];
-        $prev = null;
-        foreach ($events as [$ts, $on]) {
-            $ts = (int)$ts;
-            if ($prev === true && !$on) {
-                $h = (int)date('G', $ts);
-                if ($h >= 20 || $h < 3) {
-                    // Abend zuordnen: nach Mitternacht zählt zum Vortag
-                    $evening = $h < 3 ? strtotime('-1 day', $ts) : $ts;
-                    if ((int)date('N', $evening) <= 5) {
-                        $min = (int)date('G', $ts) * 60 + (int)date('i', $ts) + ($h < 3 ? 1440 : 0);
-                        $byDay[date('Y-m-d', $evening)] = $min; // letztes Aus des Abends
-                    }
-                }
-            }
-            $prev = (bool)$on;
-        }
-        if (count($byDay) < $minDays) {
-            return null;
-        }
-        $vals = array_values($byDay);
-        sort($vals);
-        $med = $vals[intdiv(count($vals), 2)];
-        $hits = count(array_filter($vals, function ($v) use ($med) {
-            return abs($v - $med) <= 30;
-        }));
-        if ($hits < 0.6 * count($vals)) {
-            return null;
-        }
-        return ['min' => (int)(round($med / 5) * 5), 'days' => count($vals), 'hits' => $hits];
-    }
-
     // ------------------------------------------------------------------
     // Gemeinsam für die Typen ab 0.1.31
     // ------------------------------------------------------------------
