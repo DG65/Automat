@@ -3532,6 +3532,8 @@ check('Keine Verschattung, aber Rollladen-Automatismus: ℹ️ nicht installiert
 $m->props['Automations'] = json_encode([]);
 check('Keine Verschattung und kein Rollladen: keine Zeile', $yLine->invoke($m) === '');
 $GLOBALS['MODULES'][$yVsch] = $yMods;
+$GLOBALS['VSCH'][1250] = ['contractType' => 'shading', 'contractVersion' => '1.1', 'devices' => []];
+check('Verschattung da, aber kein Rollladen-Automatismus: kein „0 von 0“, sondern Hinweis', strpos($yLine->invoke($m), 'noch keinen Rollladen-Automatismus') !== false && strpos($yLine->invoke($m), '0 von 0') === false, $yLine->invoke($m));
 unset($GLOBALS['VSCH'][1250]);
 $yAirLine = new ReflectionMethod('Automat', 'airplayStatusLine');
 $yA = $yAirLine->invoke($m);

@@ -2,6 +2,7 @@
 
 ## Unveröffentlicht
 
+- Statuszeile Verschattung ohne Rollladen-Automatismus: statt „0 von 0 Behängen“ der Hinweis, dass hier noch nichts abzustimmen ist (live 03.12.2026, Testinstanz #38186).
 - Feedback-Hinweis im einheitlichen Wortlaut (SUITE.md Formular-Optik Punkt 4, Dietmar 02.12.2026, Hinweis EMS): Titel „💬  Feedback im Symcon-Forum“, ein Satz (Stable-Fassung), zwei Knöpfe ohne Emoji; Repository-Knopf ins Doku-Panel. Prüfstand 846 (Block Z).
 
 ## 0.4.2 (Build 73) — 02.12.2026

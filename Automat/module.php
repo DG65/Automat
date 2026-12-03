@@ -1547,6 +1547,9 @@ class Automat extends IPSModule
         if (!$readable) {
             return AUTOMATText::t('⚠️ NRG-Stack Verschattung #%s found, but its state cannot be read (contract "shading" 1.1 needed) — the shutters work without it.', implode(', #', $ids));
         }
+        if ($pos === []) {
+            return AUTOMATText::t('✅ 🔗 NRG-Stack Verschattung #%s found — there is no shutter automation here to coordinate with it yet.', implode(', #', $ids));
+        }
         return AUTOMATText::t('✅ 🔗 NRG-Stack Verschattung #%1$s: %2$s of %3$s shutters of the shutter automations are known there, %4$s shaded right now. In the morning shaded shutters stay with the shading.',
             implode(', #', $ids), $known, count($pos), $shaded);
     }

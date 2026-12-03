@@ -1231,6 +1231,7 @@
             "✅ sent": "✅ gesendet",
             "✅ 🔗 DG65-Toolkit AirPlay-Steuerung found: %1$s HomePod(s) (%2$s).": "✅ 🔗 DG65-Toolkit AirPlay-Steuerung gefunden: %1$s HomePod(s) (%2$s).",
             "✅ 🔗 NRG-Stack Verschattung #%1$s: %2$s of %3$s shutters of the shutter automations are known there, %4$s shaded right now. In the morning shaded shutters stay with the shading.": "✅ 🔗 NRG-Stack Verschattung #%1$s: %2$s von %3$s Behängen der Rollladen-Automatismen sind dort bekannt, %4$s gerade beschattet. Morgens bleiben beschattete Behänge bei der Verschattung.",
+            "✅ 🔗 NRG-Stack Verschattung #%s found — there is no shutter automation here to coordinate with it yet.": "✅ 🔗 NRG-Stack Verschattung #%s gefunden — hier gibt es noch keinen Rollladen-Automatismus, der sich mit ihr abstimmt.",
             "✅ 🔗 Presence automatically from the automation \"%s\": %s.": "✅ 🔗 Anwesenheit automatisch aus dem Automatismus „%s“: %s.",
             "✅ 🔗 Rooms taken from Raumstruktur #%1$s: %2$s rooms, %3$s devices assigned (contract %4$s). Devices without a room are grouped by name.": "✅ 🔗 Räume von Raumstruktur #%1$s übernommen: %2$s Räume, %3$s Geräte zugeordnet (Vertrag %4$s). Geräte ohne Raum werden nach Namen gruppiert.",
             "✋ Off manually — again from the next switching window": "✋ Von Hand aus — wieder ab dem nächsten Schaltfenster",
