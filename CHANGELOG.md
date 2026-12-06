@@ -1,5 +1,10 @@
 # Changelog
 
+## Unveröffentlicht
+
+- Alarm (Wasser/Rauch): Kommt der Push nicht an (z. B. Push-Limit der Notification Control erreicht), geht die Meldung zusätzlich über alle anderen eingerichteten Wege (E-Mail, Durchsage, Skript), auch wenn der Alarm sie nicht gewählt hat. Im Protokoll steht, worüber ausgewichen wurde (Hinweis Dashboard-Sitzung 06.12.2026: Limit 250 auf Privat erreicht).
+- Neue Statuszeile unter „🔔 Meldungen“: wie viele Pushes seit wann fehlgeschlagen sind, mit Hinweis auf das Push-Limit; verschwindet, sobald wieder ein Push durchkommt. Die Warnung im Meldungsprotokoll nennt jetzt auch den Grund. Prüfblock P.
+
 ## 0.4.3 (Build 74) — 03.12.2026
 
 - Gewohnheitsvorschläge entfernt (Zeitschaltuhr „Licht … aus (Gewohnheit)“ aus dem Archiv): Sie schalteten zur üblichen Uhrzeit (Median) aus, also an jedem zweiten Abend Licht, das noch gebraucht wurde; vergessenes Licht stellt ein Bewegungs-/Abwesenheits-Automatismus sicherer aus (Dietmar 03.12.2026). Bereits angelegte Zeilen bleiben unverändert. Entdecken liest dafür kein Archiv mehr.

@@ -55,3 +55,6 @@ Stolpersteine). Kickoff mit Recherche (Symcon-Ökosystem + 11 andere Systeme): `
   und Assistentenseiten in DE und EN — neue Felder gleich kurz anlegen.
 - Ab 0.4.2: jede automatische Verbindung hat eine Statuszeile im Formular (`shadingStatusLine`, `airplayStatusLine`, dazu
   RoomSource/PresenceSource); neue Partner-Anbindungen bekommen ebenso eine (✅ 🔗 grün / ⚠️ / ℹ️), Prüfblock Y.
+- Ab 0.4.4: Push-Fehlschläge zählt `notePush()` (Attribut `PushFail`, Statuszeile `PushStatus`); Alarme (`$urgent`) weichen bei
+  gescheitertem Push auf alle Nicht-Push-Wege aus (`AUTOMATLogik::alarmFallbackWays`). Prüfblock P. Automat-Verbrauch am Limit
+  06.12.: 23 Meldungen in 30 Tagen — nicht der Verursacher.

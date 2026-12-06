@@ -2034,6 +2034,17 @@ class AUTOMATLogik
         return $res;
     }
 
+    /**
+     * Ausweichwege für einen Alarm, dessen Push nicht ankam: alle eingerichteten Wege, die noch nicht benutzt wurden,
+     * außer weiteren Push-Wegen (die scheitern am selben Limit).
+     */
+    public static function alarmFallbackWays(array $ways, array $usedIds): array
+    {
+        return array_values(array_filter($ways, function ($w) use ($usedIds) {
+            return $w['typ'] !== 'push' && !in_array($w['id'], $usedIds, true);
+        }));
+    }
+
     // ------------------------------------------------------------------
     // Gemeinsam für die Typen ab 0.1.31
     // ------------------------------------------------------------------

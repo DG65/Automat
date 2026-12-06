@@ -157,7 +157,7 @@ function IPS_GetInstance(int $id): array
 function IPS_GetLocation(int $id): string { $p = []; while ($id > 0 && isset($GLOBALS['OBJ'][$id])) { array_unshift($p, $GLOBALS['OBJ'][$id]['name']); $id = $GLOBALS['OBJ'][$id]['parent']; } return implode('\\', $p); }
 function AC_GetLoggingStatus(int $ac, int $vid): bool { return isset($GLOBALS['ARCHIVE'][$vid]); }
 function AC_GetLoggedValues(int $ac, int $vid, int $from, int $to, int $limit): array { return array_reverse($GLOBALS['ARCHIVE'][$vid] ?? []); }
-function VISU_PostNotificationEx(int $id, string $t, string $x, string $i, string $s, int $target): bool { $GLOBALS['PUSH'][] = [$id, $t, $x]; return true; }
+function VISU_PostNotificationEx(int $id, string $t, string $x, string $i, string $s, int $target): bool { if (!empty($GLOBALS['PUSH_LIMIT'])) { throw new Exception('Request Limit für Push Nachrichten ist erreicht (250)'); } $GLOBALS['PUSH'][] = [$id, $t, $x]; return true; }
 function SMTP_SendMailEx(int $id, string $to, string $t, string $x): bool { if (!empty($GLOBALS['MAIL_FAIL'])) { trigger_error('Login denied', E_USER_WARNING); return false; } $GLOBALS['MAIL'][] = [$id, $to, $t, $x]; return true; }
 // Bewusst KEIN IPS_LogMessage()-Stub: ein Aufruf im Modul wäre ein Fatal Error (SUITE.md Store-Review Punkt 15).
 
@@ -3540,6 +3540,34 @@ $GLOBALS['MODULES'][$yAir] = $yAirMods;
 $yAs = wzFind(json_decode($m->GetConfigurationForm(), true)['elements'], 'AirplaySource');
 check('… steht im Bereich Meldungen', is_array($yAs) && strpos($yAs['caption'], 'AirPlay-Steuerung') !== false);
 $m->props['Automations'] = $yKeep;
+
+heading('P. Push-Limit: Alarm weicht aus, Statuszeile (Hinweis Dashboard-Sitzung 06.12.2026)');
+$pKeep = [$m->props['cfg_Ways'], $m->attrs['PushFail'] ?? '{}'];
+mkinst(14224, 'SMTP P');
+$m->props['cfg_Ways'] = json_encode([
+    ['Id' => 'kachel', 'Name' => 'Kachel', 'Typ' => 'push', 'Target' => 13000, 'To' => '', 'Std' => true, 'Quiet' => false],
+    ['Id' => 'mail', 'Name' => 'Mail', 'Typ' => 'mail', 'Target' => 14224, 'To' => 'a@example.org', 'Std' => false, 'Quiet' => false],
+]);
+$m->attrs['PushFail'] = '{}';
+$pMsg = new ReflectionMethod('Automat', 'message');
+$GLOBALS['PUSH'] = [];
+$GLOBALS['MAIL'] = [];
+$GLOBALS['PUSH_LIMIT'] = true;
+at('18:10:00');
+$pMsg->invoke($m, 'Gerät fertig', 'Waschmaschine', true, null, false);
+check('Push-Limit, normale Meldung: kein Ausweichen auf E-Mail (nur Alarme)', $GLOBALS['MAIL'] === []);
+$pMsg->invoke($m, 'Wasseralarm', 'Küche', true, null, true);
+check('Push-Limit, Alarm: zusätzlich per E-Mail (nicht gewählter Weg)', count($GLOBALS['MAIL']) === 1 && $GLOBALS['MAIL'][0][2] === 'Wasseralarm');
+$pLine = (new ReflectionMethod('Automat', 'pushStatusLine'))->invoke($m);
+check('Statuszeile nennt 2 fehlgeschlagene Pushes seit 18:10 und das Ziel', strpos($pLine, '2 Push-Meldung(en)') !== false && strpos($pLine, '18:10') !== false && strpos($pLine, 'Notification Control') !== false, $pLine);
+$pForm = wzFind(json_decode($m->GetConfigurationForm(), true)['elements'], 'PushStatus');
+check('… im Formular sichtbar unter „Meldungen“', is_array($pForm) && $pForm['visible'] === true);
+check('… Grund steht in der Warnung im Meldungsprotokoll', strpos(json_encode($m->logged, JSON_UNESCAPED_UNICODE), 'Request Limit für Push Nachrichten ist erreicht') !== false);
+$GLOBALS['PUSH_LIMIT'] = false;
+$pMsg->invoke($m, 'Gerät fertig', 'Trockner', true, null, false);
+check('Push geht wieder durch: Statuszeile verschwindet', (new ReflectionMethod('Automat', 'pushStatusLine'))->invoke($m) === '' && wzFind(json_decode($m->GetConfigurationForm(), true)['elements'], 'PushStatus')['visible'] === false);
+check('Ausweichwege: keine weiteren Push-Wege, keine schon benutzten', array_column(AUTOMATLogik::alarmFallbackWays([['id' => 'a', 'typ' => 'push'], ['id' => 'b', 'typ' => 'mail'], ['id' => 'c', 'typ' => 'say'], ['id' => 'd', 'typ' => 'script']], ['d']), 'id') === ['b', 'c']);
+[$m->props['cfg_Ways'], $m->attrs['PushFail']] = $pKeep;
 
 heading('Z. Feedback-Hinweis im einheitlichen Wortlaut (SUITE.md Punkt 4, 02.12.2026)');
 $m->attrs['ForumHintGone'] = false;

@@ -345,6 +345,7 @@ class Automat extends IPSModule
         $this->RegisterAttributeInteger('LastAutoMode', -1);
         $this->RegisterAttributeString('LightState', '{}');
         $this->RegisterAttributeString('Deferred', '[]');
+        $this->RegisterAttributeString('PushFail', '{}');
         $this->RegisterAttributeString('Stats', '{}');
         $this->RegisterAttributeBoolean('PurposeIntroGone', false);
         $this->RegisterAttributeString('SeenNews', '');
@@ -1809,7 +1810,9 @@ class Automat extends IPSModule
         // Alarm (Wasser/Rauch) wartet nie auf das Ende der Ruhezeit.
         $quiet = !$urgent && $this->inQuiet($this->now());
         $hold = [];
-        foreach ($this->waysFor($row) as $w) {
+        $chosen = $this->waysFor($row);
+        $pushFailed = false;
+        foreach ($chosen as $w) {
             if ($w['typ'] === 'say') {
                 // Durchsage: nicht nachholen (eine Ansage von heute Nacht um 7 Uhr hilft niemandem) und nicht in
                 // ein leeres Haus sprechen — Alarm (Wasser/Rauch, dringend) spricht immer.
@@ -1830,7 +1833,24 @@ class Automat extends IPSModule
                 $this->SendDebug('Meldung', 'Ruhezeit — zurückgehalten für „' . $w['name'] . '“: ' . $title, 0);
                 continue;
             }
-            $this->deliverWay($w, $title, $text, $media);
+            $res = $this->deliverWay($w, $title, $text, $media);
+            if ($w['typ'] === 'push' && strpos($res, '✅') !== 0) {
+                $pushFailed = true;
+            }
+        }
+        // Alarm (Wasser/Rauch): Kommt der Push nicht an (z. B. Push-Limit der Notification Control erreicht), zusätzlich
+        // über alle anderen eingerichteten Wege — ein Alarm darf nicht an einem einzelnen Weg hängen (Dietmar 06.12.2026).
+        if ($urgent && $pushFailed) {
+            $used = array_column($chosen, 'id');
+            $extra = AUTOMATLogik::alarmFallbackWays($this->ways(), $used);
+            foreach ($extra as $w) {
+                $this->deliverWay($w, $title, $text, $media);
+            }
+            $this->addLog($row !== null ? $this->rowName($row) : '', $extra !== []
+                ? AUTOMATText::t('⚠️ Push for alarm "%1$s" failed — also sent via %2$s.', $title, implode(', ', array_map(function ($w) {
+                    return '"' . $w['name'] . '"';
+                }, $extra)))
+                : AUTOMATText::t('⚠️ Push for alarm "%s" failed — no other notification channel is set up.', $title));
         }
         if (count($hold) > 0) {
             $this->lockEnter();
@@ -1949,6 +1969,35 @@ class Automat extends IPSModule
         }));
     }
 
+    /**
+     * Push-Ergebnis merken: Fehlschläge zählen, bis wieder ein Push durchgeht. Die Statuszeile unter „🔔 Meldungen“
+     * zeigt sie an (z. B. Push-Limit der Notification Control erreicht, Hinweis Dashboard-Sitzung 06.12.2026).
+     */
+    private function notePush(bool $ok, string $target): void
+    {
+        $f = json_decode($this->aStr('PushFail'), true) ?: [];
+        $now = $this->now();
+        if ($ok) {
+            if ($f !== []) {
+                $this->WriteAttributeString('PushFail', '{}');
+            }
+            return;
+        }
+        $f = ['n' => (int)($f['n'] ?? 0) + 1, 'since' => (int)($f['since'] ?? $now), 'last' => $now, 'target' => $target];
+        $this->WriteAttributeString('PushFail', json_encode($f));
+    }
+
+    /** Statuszeile „Pushes fehlgeschlagen“ (leer = alles gut). */
+    private function pushStatusLine(): string
+    {
+        $f = json_decode($this->aStr('PushFail'), true) ?: [];
+        if ((int)($f['n'] ?? 0) === 0) {
+            return '';
+        }
+        return AUTOMATText::t('⚠️ %1$s push notification(s) failed since %2$s, last at %3$s to "%4$s". Often the push limit of the Notification Control is reached — its entry in the Symcon log names the reason. Alarms then also go via your other channels. The line disappears as soon as a push gets through again.',
+            (int)$f['n'], date('d.m.Y H:i', (int)$f['since']), date('d.m.Y H:i', (int)$f['last']), (string)($f['target'] ?? ''));
+    }
+
     /** Über einen Meldeweg zustellen. Rückgabe: Ergebnis in Worten (für Testmeldung und Debug). */
     private function deliverWay(array $w, string $title, string $text, int $media = 0): string
     {
@@ -1977,6 +2026,7 @@ class Automat extends IPSModule
                 $targets = $this->pushTargets($w['target']);
                 $sent = 0;
                 foreach ($targets as $t) {
+                    $why = '';
                     try {
                         if ($t['typ'] === 'kachel' && function_exists('VISU_PostNotificationEx')) {
                             $ok = VISU_PostNotificationEx($t['id'], $this->truncateBytes($title, 32), $this->truncateBytes($text, 256), 'Bell', 'bell', 0);
@@ -1987,12 +2037,14 @@ class Automat extends IPSModule
                         }
                     } catch (Throwable $e) {
                         $ok = false;
+                        $why = $e->getMessage();
                     }
                     if ($ok) {
                         $sent++;
                     } else {
-                        $this->LogMessage(AUTOMATText::t('Push to "%1$s" failed: %2$s', $t['name'], $title), KL_WARNING);
+                        $this->LogMessage(AUTOMATText::t('Push to "%1$s" failed: %2$s', $t['name'], $title) . ($why !== '' ? ' (' . $why . ')' : ''), KL_WARNING);
                     }
+                    $this->notePush((bool)$ok, $t['name']);
                 }
                 if (count($targets) === 0) {
                     $this->LogMessage(AUTOMATText::t('Notification channel "%1$s": no matching visualization found — notification "%2$s" not delivered.', $w['name'], $title), KL_WARNING);
@@ -4706,6 +4758,7 @@ class Automat extends IPSModule
                     : (count($ways) === 0 ? AUTOMATText::t('⚠️ No notification channel — notifications only appear in "Last notification" and in the log.') : AUTOMATText::t('✅ Default channels: %s.', implode(', ', $std) ?: AUTOMATText::t('— none (then only automations with their own choice notify) —')))],
                 ['type' => 'Label', 'caption' => AUTOMATText::t('🔊 Announcement channels speak the notification on a HomePod (module "DG65-Toolkit AirPlay-Steuerung" with speech output set up). They are not caught up after the quiet hours and stay silent in house mode Away/Holiday — alarms (water, smoke) always speak.')],
                 ['type' => 'Label', 'name' => 'AirplaySource', 'caption' => $airplayLine = $this->airplayStatusLine(), 'color' => self::statusColor($airplayLine)],
+                ['type' => 'Label', 'name' => 'PushStatus', 'caption' => $pushLine = $this->pushStatusLine(), 'visible' => $pushLine !== ''],
                 ['type' => 'Label', 'caption' => AUTOMATText::t('ℹ️ Script channels receive $_IPS[\'TITLE\'], $_IPS[\'TEXT\'] and $_IPS[\'MEDIA\'] (ID of a camera image, e.g. from the doorbell, otherwise 0) — so any kind of notification can be connected (Telegram, Pushover, voice output …).')],
                 ['type' => 'Label', 'caption' => AUTOMATText::t('— What is notified —'), 'bold' => true],
                 ['type' => 'Label', 'caption' => count($who) > 0
