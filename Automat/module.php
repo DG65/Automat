@@ -97,6 +97,10 @@ class Automat extends IPSModule
     // (Toolkit-Präzedenzfall Batteriewächter) — bis dahin steht die Geschichte im CHANGELOG.
     // Neu bis Version: ab der ersten Store-Veröffentlichung (0.1.32, 14.10.2026) gepflegt.
     private const NEWS_VERSIONS = [
+        '0.4.4' => [
+            '🚨 If the push for a water or smoke alarm fails (e.g. push limit of the Notification Control reached), the alarm is also sent via your other notification channels (email, announcement, script).',
+            '⚠️ New status line under "🔔 Notifications" when push notifications fail; the warning in the log now names the reason.',
+        ],
         '0.4.3' => [
             '🧭 Setup assistant: no more empty space before the settings; below every suggestion you now see why it is suggested (which devices, which values).',
             '💡 Discover no longer suggests timer switches from habits (they switched off at the usual time, i.e. often while the light was still needed). Timer switches already created keep working.',
