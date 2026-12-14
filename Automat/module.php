@@ -97,6 +97,9 @@ class Automat extends IPSModule
     // (Toolkit-Präzedenzfall Batteriewächter) — bis dahin steht die Geschichte im CHANGELOG.
     // Neu bis Version: ab der ersten Store-Veröffentlichung (0.1.32, 14.10.2026) gepflegt.
     private const NEWS_VERSIONS = [
+        '0.4.5' => [
+            '⚠️ If a device refuses a command (e.g. Matter thermostats under Symcon 10.0), the log now shows one clear warning with device, value and reason instead of a bare PHP warning.',
+        ],
         '0.4.4' => [
             '🚨 If the push for a water or smoke alarm fails (e.g. push limit of the Notification Control reached), the alarm is also sent via your other notification channels (email, announcement, script).',
             '⚠️ New status line under "🔔 Notifications" when push notifications fail; the warning in the log now names the reason.',

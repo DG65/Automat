@@ -1,6 +1,6 @@
 # Changelog
 
-## Unveröffentlicht
+## 0.4.5 (Build 76) — 14.12.2026
 
 - Lehnt ein Gerät einen Schaltbefehl mit einer Warnung ab (z. B. Matter-Thermostate unter Symcon 10.0: „Error::ConstraintError“, Dietmar 14.12.2026), fängt Automat die Warnung ab: statt einer nackten PHP-Warnung ohne Gerätenamen steht im Meldungsprotokoll eine Warnung „Schalten fehlgeschlagen: <Gerät> → <Wert> (<Grund>)“. Fehler gelten als Fehlschlag, auch wenn die Aktion „Erfolg“ meldet; bloße Hinweise bleiben Erfolg (nur Debug). Prüfblock Q. Ein Ausweichwert wurde bewusst nicht gebaut: dasselbe TRV nahm 11,5–14,5 °C über HomeKit an, die Ablehnung liegt an der Symcon-Instanz.
 
