@@ -1148,7 +1148,27 @@ class Automat extends IPSModule
         try {
             $parent = IPS_GetParent($vid);
             if (HasAction($vid)) {
-                $ok = (bool)RequestAction($vid, $value);
+                // Warnungen der Geräte-Instanz abfangen (z. B. Matter „Error::ConstraintError“ unter Symcon 10.0,
+                // Dietmar 14.12.2026): sonst steht im Meldungsprotokoll eine nackte PHP-Warnung ohne Gerätenamen.
+                // Automat schreibt stattdessen EINE Warnung mit Gerät, Wert und Grund (unten).
+                $warn = '';
+                set_error_handler(function ($no, $str) use (&$warn) {
+                    $warn = $str;
+                    return true;
+                }, E_WARNING | E_USER_WARNING | E_NOTICE | E_USER_NOTICE);
+                try {
+                    $ok = (bool)RequestAction($vid, $value);
+                } finally {
+                    restore_error_handler();
+                }
+                // Fehlgeschlagen, wenn die Aktion false liefert oder einen Fehler meldet (Matter: true trotz ConstraintError
+                // möglich); reine Hinweise bei Erfolg bleiben Erfolg und stehen nur im Debug.
+                if (!$ok || stripos($warn, 'error') !== false) {
+                    $ok = false;
+                    $error = AUTOMATLogik::actionError($warn);
+                } elseif ($warn !== '') {
+                    $this->SendDebug('Schalten', $this->varLabel($vid) . ': ' . $warn, 0);
+                }
             } elseif ($raw) {
                 // Sensorwert direkt setzen (Melder zurücksetzen). Hat die Instanz „Variablen sperren“ an, lehnt Symcon ab.
                 $warn = '';

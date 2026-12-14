@@ -2035,6 +2035,23 @@ class AUTOMATLogik
     }
 
     /**
+     * Fehlertext einer abgelehnten Geräteaktion lesbar machen: Backtrace-Reste weg, Matter-ConstraintError erklärt.
+     * Leerer Text = die Aktion meldete nur „nicht erfolgreich“.
+     */
+    public static function actionError(string $warn): string
+    {
+        $w = trim((string)preg_replace('/\s+/', ' ', str_replace(['{disabled backtrace}', '{', '}'], ' ', $warn)));
+        $w = (string)preg_replace('/^Warning:\s*/i', '', $w);
+        if ($w === '') {
+            return AUTOMATText::t('the device instance refused the command');
+        }
+        if (stripos($w, 'ConstraintError') !== false) {
+            return AUTOMATText::t('the device refused the value (%s) — if the device accepts the same value from another app, the device instance is the cause, not Automat', 'Error::ConstraintError');
+        }
+        return mb_substr($w, 0, 200);
+    }
+
+    /**
      * Ausweichwege für einen Alarm, dessen Push nicht ankam: alle eingerichteten Wege, die noch nicht benutzt wurden,
      * außer weiteren Push-Wegen (die scheitern am selben Limit).
      */

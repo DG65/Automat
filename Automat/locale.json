@@ -1033,6 +1033,8 @@
             "switches \"%s\"": "schaltet „%s“",
             "switches object #%s": "schaltet Objekt #%s",
             "the SMTP module gives no reason (the debug of the SMTP instance shows the exchange with the server)": "das SMTP-Modul nennt keinen Grund (Debug der SMTP-Instanz zeigt den Dialog mit dem Server)",
+            "the device instance refused the command": "die Geräte-Instanz hat den Befehl abgelehnt",
+            "the device refused the value (%s) — if the device accepts the same value from another app, the device instance is the cause, not Automat": "das Gerät hat den Wert abgelehnt (%s) — nimmt es denselben Wert aus einer anderen App an, liegt es an der Geräte-Instanz, nicht an Automat",
             "the function %s does not exist (SMTP module missing?)": "die Funktion %s gibt es nicht (SMTP-Modul fehlt?)",
             "to": "bis",
             "toggle (on ↔ off)": "umschalten (an ↔ aus)",

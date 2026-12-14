@@ -95,6 +95,13 @@ function RequestAction($id, $v): bool
     if (!empty($GLOBALS['FAIL_RA'])) {
         return false;
     }
+    if (!empty($GLOBALS['RA_NOTE'])) {
+        trigger_error('Value rounded to step 0.5', E_USER_NOTICE);
+    }
+    if (!empty($GLOBALS['RA_WARN'])) {
+        trigger_error("Error::ConstraintError {\ndisabled backtrace}", E_USER_WARNING); // Symcon 10.0 Matter, 14.12.2026
+        return false;
+    }
     if (!empty($GLOBALS['LOST_RA'])) {
         return true; // Funkbefehl verloren: Symcon meldet Erfolg, das Gerät tut nichts
     }
@@ -3568,6 +3575,27 @@ $pMsg->invoke($m, 'Gerät fertig', 'Trockner', true, null, false);
 check('Push geht wieder durch: Statuszeile verschwindet', (new ReflectionMethod('Automat', 'pushStatusLine'))->invoke($m) === '' && wzFind(json_decode($m->GetConfigurationForm(), true)['elements'], 'PushStatus')['visible'] === false);
 check('Ausweichwege: keine weiteren Push-Wege, keine schon benutzten', array_column(AUTOMATLogik::alarmFallbackWays([['id' => 'a', 'typ' => 'push'], ['id' => 'b', 'typ' => 'mail'], ['id' => 'c', 'typ' => 'say'], ['id' => 'd', 'typ' => 'script']], ['d']), 'id') === ['b', 'c']);
 [$m->props['cfg_Ways'], $m->attrs['PushFail']] = $pKeep;
+
+heading('Q. Abgelehnte Geräteaktion (Matter ConstraintError unter Symcon 10.0, 14.12.2026)');
+$qSw = new ReflectionMethod('Automat', 'switchVariable');
+mkinst(1989, 'TRV Schlafzimmer Links');
+mkvar(1990, 2, 22.0, 'Heizungs-Sollwert', 1989, true);
+$m->logged = [];
+$GLOBALS['RA_WARN'] = true;
+$qWhy = '';
+$qPrev = set_error_handler(function () { $GLOBALS['Q_LEAK'] = true; return true; });
+$GLOBALS['Q_LEAK'] = false;
+$qOk = $qSw->invokeArgs($m, [1990, 12.0, '', false, &$qWhy]);
+restore_error_handler();
+$GLOBALS['RA_WARN'] = false;
+check('Abgelehnter Sollwert: Schalten gilt als fehlgeschlagen, keine nackte PHP-Warnung nach außen', $qOk === false && $GLOBALS['Q_LEAK'] === false);
+check('… genau eine Warnung mit Gerät, Wert und verständlichem Grund', count($m->logged) === 1 && strpos($m->logged[0][1], 'Schalten fehlgeschlagen') !== false && strpos($m->logged[0][1], '12') !== false && strpos($m->logged[0][1], 'Gerät hat den Wert abgelehnt') !== false && strpos($m->logged[0][1], 'backtrace') === false, json_encode($m->logged, JSON_UNESCAPED_UNICODE));
+check('… Grund geht an den Aufrufer (Protokoll des Automatismus)', strpos($qWhy, 'ConstraintError') !== false);
+$GLOBALS['RA_NOTE'] = true;
+$m->logged = [];
+check('Erfolg mit bloßem Hinweis bleibt Erfolg, keine Warnung', $qSw->invokeArgs($m, [1990, 21.0, '', false, &$qWhy]) === true && $m->logged === []);
+$GLOBALS['RA_NOTE'] = false;
+check('actionError: leerer Text und fremde Warnung', AUTOMATLogik::actionError('') !== '' && AUTOMATLogik::actionError('Warning: Device offline') === 'Device offline');
 
 heading('Z. Feedback-Hinweis im einheitlichen Wortlaut (SUITE.md Punkt 4, 02.12.2026)');
 $m->attrs['ForumHintGone'] = false;
